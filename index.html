@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://*.supabase.co; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carlos Takam Data Center</title>
+<meta name="robots" content="noindex,nofollow">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#0A6EBD; --blue-d:#075493; --blue-l:#E8F2FB; --blue-m:#B9D7F1;
+  --navy:#0B1F33; --ink:#0D1B2A; --muted:#5B6B7C; --line:#E2E8F0; --bg:#F4F8FC; --white:#fff;
+  --ok:#16A34A; --ok-l:#DCFCE7; --warn:#D97706; --warn-l:#FEF3C7; --bad:#DC2626; --bad-l:#FEE2E2; --grey-l:#F1F5F9;
+  --r:12px; --shadow:0 1px 2px rgba(13,27,42,.06),0 4px 16px rgba(13,27,42,.05);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--blue);text-decoration:none}
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+/* sidebar */
+.side{background:var(--navy);color:#C9D6E3;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:20px 14px}
+.side .logo{padding:6px 8px 18px}
+.side .logo svg{width:100%;height:auto;display:block}
+.nav{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.nav button{all:unset;cursor:pointer;display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:9px;font-weight:500;font-size:14px;color:#C9D6E3}
+.nav button:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav button.on{background:var(--blue);color:#fff}
+.nav svg{width:18px;height:18px;flex:0 0 18px}
+.nav .cnt.hot{background:var(--bad);color:#fff;font-weight:700}
+.nav button.on .cnt.hot{background:var(--bad);color:#fff}
+.nav .cnt{margin-left:auto;font-size:11px;background:rgba(255,255,255,.12);padding:1px 7px;border-radius:10px}
+.nav .sep{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#6F86A0;padding:16px 12px 6px;font-weight:700}
+.side .foot{margin-top:auto;font-size:11px;color:#7F95AD;padding:10px 8px 0;border-top:1px solid rgba(255,255,255,.08)}
+.side .foot b{color:#fff;font-weight:600}
+/* main */
+.main{min-width:0}
+.top{display:flex;align-items:center;gap:14px;padding:16px 28px;background:var(--white);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.top h1{font-size:19px;font-weight:700;letter-spacing:-.01em}
+.top .crumb{color:var(--muted);font-size:13px}
+.top .sp{flex:1}
+.gsearch{position:relative;width:320px}
+.gsearch input{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px 9px 36px;outline:none}
+.gsearch input:focus{border-color:var(--blue);background:#fff}
+.gsearch svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted)}
+.gsearch .res{position:absolute;top:44px;left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);max-height:360px;overflow:auto;display:none;z-index:40}
+.gsearch .res div{padding:8px 12px;display:flex;gap:10px;align-items:center;cursor:pointer}
+.gsearch .res div:hover{background:var(--blue-l)}
+.bell{position:relative;border:1px solid var(--line);background:#fff;border-radius:10px;width:40px;height:38px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink)}
+.bell:hover{border-color:var(--blue);color:var(--blue)} .bell svg{width:18px;height:18px}
+.bell i{position:absolute;top:-6px;right:-6px;border:2px solid #fff;background:var(--bad);color:#fff;font-style:normal;font-size:10.5px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:none;align-items:center;justify-content:center;padding:0 4px}
+.nf{display:flex;gap:14px;align-items:flex-start;padding:14px 18px;border-bottom:1px solid #EEF2F6;cursor:pointer}
+.nf:hover{background:#F7FAFD} .nf.unread{background:#F3F8FD} .nf.unread .nt::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--blue);margin-left:8px;vertical-align:1px}
+.nf .ic{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:0 0 38px;font-size:17px}
+.nf .ic.ok{background:var(--ok-l)} .nf .ic.warn{background:var(--warn-l)} .nf .ic.bad{background:var(--bad-l)} .nf .ic.blue{background:var(--blue-l)}
+.nf .nt{font-weight:600} .nf .nd{color:var(--muted);font-size:13px;margin-top:2px} .nf .when{margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap;text-align:right}
+.demo{font-size:11.5px;background:var(--warn-l);color:#92400E;padding:5px 10px;border-radius:20px;font-weight:600;white-space:nowrap}
+.user{display:flex;align-items:center;gap:9px;font-size:13px}
+.content{padding:24px 28px 48px;max-width:1480px}
+/* cards */
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.card .hd{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.card .hd h3{font-size:14.5px;font-weight:700}
+.card .hd .sub{color:var(--muted);font-size:12.5px}
+.card .bd{padding:16px 18px}
+.grid{display:grid;gap:16px}
+.grid>*{min-width:0}
+.g4{grid-template-columns:repeat(4,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g2{grid-template-columns:1fr 1fr}
+.kpi{padding:16px 18px;display:flex;flex-direction:column;gap:4px}
+.kpi .l{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.kpi .v{font-size:28px;font-weight:800;letter-spacing:-.02em}
+.kpi .s{font-size:12.5px;color:var(--muted)}
+.kpi.hot{background:var(--blue);color:#fff;border-color:var(--blue)}
+.kpi.hot .l,.kpi.hot .s{color:#D6E8F8}
+/* badges */
+.b{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:20px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.b.ok{background:var(--ok-l);color:#166534} .b.warn{background:var(--warn-l);color:#92400E} .b.bad{background:var(--bad-l);color:#991B1B}
+.b.blue{background:var(--blue-l);color:var(--blue-d)} .b.grey{background:var(--grey-l);color:#475569} .b.navy{background:var(--navy);color:#fff}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.dot.ok{background:var(--ok)} .dot.warn{background:var(--warn)} .dot.bad{background:var(--bad)}
+/* avatar */
+.av{width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:12.5px;color:#fff;flex:0 0 auto;background:var(--blue);background-size:cover;background-position:center}
+.av.lg{width:104px;height:104px;font-size:32px;border:4px solid #fff;box-shadow:var(--shadow)}
+.av.md{width:48px;height:48px;font-size:16px}
+/* table */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.toolbar input,.toolbar select{border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:#fff;outline:none;font-size:13px}
+.toolbar input:focus,.toolbar select:focus{border-color:var(--blue)}
+.toolbar .q{width:220px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:5px 12px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--muted)}
+.chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+table{width:100%;border-collapse:collapse}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:left;font-weight:700;padding:10px 12px;border-bottom:1px solid var(--line);background:#FAFCFE;white-space:nowrap;user-select:none}
+th.s{cursor:pointer} th.s:hover{color:var(--blue)}
+th .ar{opacity:.35;margin-left:3px} th.act .ar{opacity:1;color:var(--blue)}
+td{padding:9px 12px;border-bottom:1px solid #EEF2F6;vertical-align:middle;font-size:13.5px}
+tbody tr{cursor:pointer} tbody tr:hover{background:#F7FAFD}
+.nm{display:flex;align-items:center;gap:10px;min-width:210px}
+.nm small{white-space:nowrap}
+@media (max-width:1560px){.hmd{display:none}} .nm b{font-weight:600;display:block} .nm small{color:var(--muted);font-size:12px}
+.perf{display:flex;align-items:center;gap:8px;min-width:110px}
+.bar{height:6px;background:var(--grey-l);border-radius:4px;flex:1;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);border-radius:4px}
+.tfoot{padding:10px 18px;color:var(--muted);font-size:12.5px;display:flex;justify-content:space-between;align-items:center}
+.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 14px;font-weight:600;font-size:13px;cursor:pointer;display:inline-flex;gap:7px;align-items:center}
+.btn:hover{border-color:var(--blue);color:var(--blue)}
+.btn.pri{background:var(--blue);color:#fff;border-color:var(--blue)} .btn.pri:hover{background:var(--blue-d);color:#fff}
+.btn svg{width:15px;height:15px}
+/* profile */
+.phead{background:linear-gradient(120deg,var(--navy) 0%,#123A5E 60%,var(--blue) 140%);color:#fff;border-radius:var(--r);padding:24px 26px;display:flex;gap:22px;align-items:center;position:relative;overflow:hidden}
+.phead .wm{position:absolute;right:-60px;bottom:-70px;width:240px;opacity:.05}
+.phead h2{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.phead .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.phead .meta .b{background:rgba(255,255,255,.14);color:#fff}
+.phead .rec{margin-left:auto;text-align:right;z-index:1}
+.phead .rec .big{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.phead .rec small{color:#B9D7F1;font-size:12px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:18px 0 16px;overflow-x:auto}
+.tabs button{all:unset;cursor:pointer;padding:10px 14px;font-weight:600;font-size:13.5px;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--blue);border-color:var(--blue)}
+.kv{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.kv div{padding:11px 14px;border-bottom:1px solid #EEF2F6}
+.kv div span{display:block;font-size:11.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.kv div b{font-weight:600}
+.rank{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.rank div{background:var(--blue-l);border-radius:10px;padding:12px 14px}
+.rank span{font-size:11.5px;color:var(--blue-d);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.rank b{display:block;font-size:22px;font-weight:800;color:var(--navy)}
+.gauge{display:flex;flex-direction:column;align-items:center;gap:4px}
+.list{display:flex;flex-direction:column}
+.list .it{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #EEF2F6}
+.list .it:last-child{border-bottom:0}
+.list .it .g{flex:1;min-width:0}
+.list .it .g b{font-weight:600;display:block}
+.list .it .g small{color:var(--muted);font-size:12.5px}
+.empty{color:var(--muted);text-align:center;padding:26px}
+.note{background:var(--blue-l);color:var(--blue-d);border-radius:10px;padding:11px 14px;font-size:13px}
+.note.warn{background:var(--warn-l);color:#92400E}
+.vid{border-radius:10px;overflow:hidden;background:var(--navy);color:#fff;position:relative;aspect-ratio:16/9;display:flex;align-items:flex-end;padding:12px}
+.vid .pl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.vid .pl i{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center}
+.vid small{position:relative;font-weight:600;font-size:12.5px}
+/* staff cards */
+.scard{padding:18px;display:flex;gap:14px;align-items:center;cursor:pointer}
+.scard:hover{border-color:var(--blue-m)}
+.scard b{display:block;font-weight:700} .scard small{color:var(--muted)}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(11,31,51,.45);display:none;align-items:flex-start;justify-content:center;z-index:60;padding:40px 20px;overflow:auto}
+.ov.on{display:flex}
+.modal{background:#fff;border-radius:14px;width:min(920px,100%);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal .mh{display:flex;align-items:center;padding:16px 22px;border-bottom:1px solid var(--line)}
+.modal .mh h3{font-size:16px;font-weight:700} .modal .mh .x{margin-left:auto;cursor:pointer;border:0;background:none;font-size:22px;color:var(--muted)}
+.modal .mb{padding:18px 22px;max-height:72vh;overflow:auto}
+.modal .mf{padding:14px 22px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}
+.fsec{border:1px solid var(--line);border-radius:10px;margin-bottom:12px}
+.fsec h4{font-size:12.5px;padding:9px 14px;background:#FAFCFE;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center}
+.fsec h4 i{font-style:normal;background:var(--blue);color:#fff;width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px}
+.fsec h4 em{font-style:normal;color:var(--muted);font-weight:500}
+.fsec .fb{padding:12px 14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fsec .fb.one{grid-template-columns:1fr}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:600}
+label.f input,label.f select,label.f textarea{border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--ink);font-weight:400;font-size:13.5px;outline:none;background:#fff}
+label.f textarea{min-height:64px;resize:vertical}
+label.f input:focus,label.f select:focus,label.f textarea:focus{border-color:var(--blue)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg label{border:1px solid var(--line);border-radius:8px;padding:6px 11px;font-size:13px;cursor:pointer;font-weight:500;color:var(--ink)}
+.seg input{display:none}
+.seg input:checked+span{color:#fff}
+.seg label:has(input:checked){background:var(--blue);border-color:var(--blue);color:#fff}
+.pain{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}
+.pain label{text-align:center;padding:6px 0;border-radius:6px;cursor:pointer;font-weight:700;font-size:12.5px;border:1px solid var(--line)}
+.pain input{display:none}
+.pain label:has(input:checked){outline:2px solid var(--navy);outline-offset:1px}
+.toast{position:fixed;bottom:22px;right:22px;background:var(--navy);color:#fff;padding:12px 18px;border-radius:10px;font-weight:600;box-shadow:var(--shadow);display:none;z-index:80}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.matrix td{text-align:center;padding:7px 6px} .matrix td:first-child{text-align:left;white-space:nowrap}
+.matrix th{text-align:center;padding:8px 6px;font-size:10.5px;white-space:normal;line-height:1.2}
+.matrix th:first-child{text-align:left}
+.back{display:inline-flex;gap:6px;align-items:center;color:var(--muted);font-weight:600;font-size:13px;cursor:pointer;margin-bottom:12px}
+.back:hover{color:var(--blue)}
+.minor-note{margin-top:12px}
+@media (max-width:1100px){.g4{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr}.kv{grid-template-columns:1fr 1fr}.gsearch{width:200px}}
+.burger{display:none;border:1px solid var(--line);background:#fff;border-radius:10px;width:40px;height:38px;align-items:center;justify-content:center;cursor:pointer;flex:0 0 40px}
+.burger svg{width:20px;height:20px}
+.scrim{display:none}
+@media (max-width:1100px){.grid[style*="1fr 2fr"]{grid-template-columns:1fr!important}.grid[style*="repeat(5"]{grid-template-columns:repeat(3,1fr)!important}}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .side{position:fixed;left:0;top:0;bottom:0;width:272px;height:100vh;overflow-y:auto;z-index:70;transform:translateX(-100%);transition:transform .22s ease}
+  .side.open{transform:none;box-shadow:0 0 40px rgba(0,0,0,.35)}
+  .scrim.open{display:block;position:fixed;inset:0;background:rgba(11,31,51,.45);z-index:65}
+  .burger{display:inline-flex}
+  .top{flex-wrap:wrap;gap:10px;padding:10px 14px}
+  .top>div:first-of-type{flex:1;min-width:0} .top h1{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .top .crumb{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top .sp{display:none} .demo{display:none}
+  .user>div:last-child{display:none}
+  .gsearch{order:10;width:100%}
+  .content{padding:14px 12px 40px}
+  .grid.g2,.grid.g3,.grid[style*="grid-template-columns"]{grid-template-columns:1fr!important}
+  .grid.g4,.grid[style*="repeat(5"]{grid-template-columns:1fr 1fr!important}
+  .kv{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important} .kv>div{grid-column:auto!important;min-width:0;overflow-wrap:anywhere} .kv>div[style*="span 4"],.kv>div[style*="span 3"]{grid-column:1/-1!important}
+  .rank{grid-template-columns:1fr 1fr}
+  .phead{flex-wrap:wrap;padding:18px;gap:14px} .phead h2{font-size:21px} .phead .rec{margin-left:0;text-align:left;width:100%} .phead .rec .big{font-size:26px}
+  .av.lg{width:76px;height:76px;font-size:24px}
+  .card .hd{flex-wrap:wrap} .card .hd .btn{margin-left:0!important}
+  .card table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .toolbar{padding:12px} .toolbar .q,.toolbar select{flex:1 1 140px;width:auto} .toolbar .chips,.toolbar .btn{margin-left:0!important}
+  .kpi{padding:13px 14px} .kpi .v{font-size:23px} .kpi .l{font-size:11px}
+  .ov{padding:0} .modal{border-radius:0;min-height:100vh;width:100%} .modal .mb{max-height:none} .fsec .fb{grid-template-columns:1fr} .fsec .fb>div[style*="span"],.fsec .fb>label[style*="span"]{grid-column:auto!important}
+  label.f select,label.f input,label.f textarea{width:100%;min-width:0;max-width:100%} .modal .mh .b{display:none} .modal .mh h3{font-size:15px}
+  .phead .wm{display:none}
+  .pain{gap:2px} .pain label{font-size:11px;padding:5px 0}
+  .nf{padding:12px;gap:10px;flex-wrap:wrap} .nf .when{width:100%;text-align:left;margin-left:96px}
+  .tabs{margin:14px 0 12px}
+  .list .it{flex-wrap:wrap}
+  .scard{padding:14px}
+}
+@media (max-width:520px){
+  .grid.g4,.grid[style*="repeat(5"]{grid-template-columns:1fr 1fr!important}
+  .hb-row{grid-template-columns:96px 1fr 36px!important}
+  .nf .when{margin-left:0}
+  .list[style*="grid"]{grid-template-columns:1fr!important}
+}
+body.locked .app{display:none}
+body:not(.locked) .login{display:none}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--navy);padding:20px}
+.login form{background:#fff;border-radius:16px;padding:30px;width:min(400px,100%);display:flex;flex-direction:column;gap:14px}
+.login h1{font-size:20px} .login p{color:var(--muted);font-size:13.5px}
+.login .btn{justify-content:center;padding:11px} .login .btn:disabled{opacity:.6}
+</style>
+</head>
+<body class="locked">
+<div class="login"><form id="loginf">
+  <h1>Carlos Takam Data Center</h1>
+  <p>Accès réservé. Connectez-vous avec votre e-mail et votre mot de passe.</p>
+  <label class="f">Adresse e-mail<input type="email" id="lemail" autocomplete="username" required></label>
+  <label class="f">Mot de passe<input type="password" id="lpass" autocomplete="current-password" required></label>
+  <button class="btn pri" id="lbtn">Se connecter</button>
+  <p id="lmsg" role="status"></p>
+</form></div>
+<div class="app">
+  <div class="scrim" id="scrim" onclick="toggleNav(false)"></div>
+  <aside class="side" id="side">
+    <div class="logo"><svg role="img" aria-label="Carlos Takam Data Center" xmlns="http://www.w3.org/2000/svg" viewBox="26 40 934 448"><path d="M274.529 103.927L171.696 102.695L171.454 113.479L204.944 127.539L230.19 124.514L274.408 141.32L274.529 103.927Z" fill="#FFFFFF"/><path d="M225.643 480.601L256.201 350.086L324.517 252.285L337.458 307.66L278.497 349.367L292.157 387.479L225.643 480.601Z" fill="#FFFFFF"/><path d="M372.694 326.352L406.567 387.833L508.606 465.14L454.818 382.446L417.285 379.57L409.368 317.006L372.694 326.352Z" fill="#FFFFFF"/><path d="M330.268 241.501H389.481L407.93 312.693L350.407 322.039L330.268 241.501Z" fill="#FFFFFF"/><path d="M321.641 242.939L257.639 293.992L275.622 309.098L321.641 242.939Z" fill="#FFFFFF"/><path d="M317.225 234.228L400.022 231.437L394.784 122.862L364.431 118.175L359.585 178.209L372.628 201.522L316.067 222.063L317.225 234.228Z" fill="#FFFFFF"/><path d="M333.536 101.668L320.418 107.372L315.451 103.881L302.567 104.73L302.735 107.718L313.397 107.008L315.61 110.313C315.61 110.313 308.794 113.077 303.295 110.762L303.585 113.04L303.323 116.709L304.509 124.468L322.146 124.365C322.146 124.365 338.989 111.751 340.595 104.534L339.95 95.3096L333.536 101.649V101.668Z" fill="#FFFFFF"/><path d="M324.34 46.8809C319.242 47.1516 311.651 50.3541 309.383 52.1747C307.114 54.0047 299.598 59.2145 294.481 69.7274L295.957 87.1028L300.531 91.9391L300.326 100.902L304.425 102.564L316.189 101.789L320.904 105.104L333.004 99.8378L340.996 91.9298C343.125 89.3529 348.493 82.4812 348.904 78.0836C349.446 72.267 344.899 56.4882 344.899 56.4882C344.899 56.4882 329.447 46.6101 324.349 46.8902L324.34 46.8809Z" fill="#FFFFFF"/><path d="M280.579 103.348L282.092 141.544L323.443 208.067L352.919 200.869L358.483 113.301L378.753 113.889L346.579 94.2172L340.725 116.429L321.277 131.115L301.148 130.396L296.675 101.827L280.579 103.348Z" fill="#FFFFFF"/><path d="M297.45 218.59L312.893 216.489L314.023 238.71L297.012 240.96L297.45 218.59Z" fill="#FFFFFF"/><path d="M293.529 217.684L272.765 200.514L258.405 203.791L256.472 210.355L261.897 213.669L253.933 211.55L242.869 212.605L242.794 240.997L250.712 250.455L281.298 250.1L293.221 241.315L293.529 217.684Z" fill="#FFFFFF"/><path d="M139.635 101.696L102.036 102.321L88.7876 113.451C88.7876 113.451 86.4441 128.184 88.5729 137.978L105.78 149.788L131.372 147.669C131.372 147.669 133.622 137.305 133.416 131.246L116.041 141.61L105.323 124.906L121.101 110.472L110.346 125.355L118.851 135.625L139.728 118.95L139.625 101.686L139.635 101.696Z" fill="#0A6EBD"/><path d="M142.846 101.696L142.52 116.308L148.57 116.438L148.318 127.698L159.353 127.95L159.605 116.69L169.063 116.896L169.39 102.293L142.846 101.696Z" fill="#0A6EBD"/><path d="M102.307 62.4169L116.34 94.8988H98.6937L81.0476 110.939C81.0476 110.939 76.2393 131.75 81.4491 143.822L105.108 157.855H114.22L104.51 189.338L98.1615 159.405L68.0138 174.101L75.4363 146.231L44.3549 148.836L75.4363 120.966L32.5255 102.116L80.6181 100.314L56.3898 66.2262L100.505 87.8777L102.307 62.4169Z" fill="#0A6EBD"/><path d="M516.223 252.691V279.653H486.065V353.875H459.103V279.653H428.799V252.691H516.223Z" fill="#FFFFFF"/><path d="M555.082 252.837H619.305V353.884H592.343V332.866H551.603V353.884H524.641V285.022L555.082 252.837ZM551.603 305.894H592.343V279.799H566.686L551.612 295.75V305.894H551.603Z" fill="#FFFFFF"/><path d="M724.99 252.408V285.168L696.138 304.89L724.99 321.708V353.893H698.028V337.221L665.122 317.937V353.893H638.159V252.408H665.122V293.577L698.028 270.961V252.408H724.99Z" fill="#FFFFFF"/><path d="M770.359 252.837H834.582V353.884H807.62V332.866H766.88V353.884H739.918V285.022L770.359 252.837ZM766.88 305.894H807.62V279.799H781.964L766.889 295.75V305.894H766.88Z" fill="#FFFFFF"/><path d="M954.255 282.274V353.893H928.909V297.357L917.185 289.669V353.893H891.839V279.087H878.208V353.893H852.862V252.125H908.192L954.255 282.283V282.274Z" fill="#FFFFFF"/><path d="M506.535 186.98H484.083V173.941H451.26V213.403H484.083V199.16H506.535V235.846H428.808V151.48H506.535V186.98Z" fill="#FFFFFF"/><path d="M545.394 151.499H598.862V235.617H576.41V218.114H542.5V235.617H520.048V178.287L545.394 151.49V151.499ZM542.491 195.672H576.41V173.95H555.045L542.491 187.226V195.672Z" fill="#FFFFFF"/><path d="M693.599 235.617L666.08 235.736L651.599 215.22H636.872V235.617H614.42V151.38H687.683V196.64L673.083 206.774L693.599 235.617ZM665.249 173.823H636.881V192.768H653.9L665.249 184.925V173.823Z" fill="#FFFFFF"/><path d="M779.407 193.499L780.01 235.864H704.337V151.143H726.789V213.421H757.321L757.083 193.873L779.407 193.508V193.499Z" fill="#FFFFFF"/><path d="M789.88 151.371H863.389V235.855H810.423L789.88 212.919V151.371ZM842.727 213.412V173.823H810.524V203.752L819.07 213.403H842.718L842.727 213.412Z" fill="#FFFFFF"/><path d="M954.255 151.371V173.823H920.956L954.118 196.028V235.855H878.034V201.579H903.627V213.403H928.525V207.13L877.623 173.22V151.371H954.255Z" fill="#FFFFFF"/><g transform="translate(511.782,410.448) scale(0.05653,0.06062)"><path d="M466.1619110107422 -697.7618865966797H64.0V-1.2961578369140625L717.3224945068359 -0.0316162109375V-467.5406494140625ZM531.3602600097656 -185.99383544921875H249.96221923828125V-511.7996520996094H393.8597869873047L531.3602600097656 -385.75445556640625Z M1026.0629272460938 -697.7618865966797 816.0 -475.6486053466797V-1.2961578369140625H1001.9622344970703V-146.34669494628906H1283.3602752685547V-1.3333587646484375H1469.322509765625V-697.7619018554688ZM1001.9622344970703 -332.3461151123047V-401.6356506347656L1106.1382751464844 -511.79966735839844H1283.3602752685547V-332.3461151123047Z M2153.0755004882812 -698.5801239013672H1550.0V-512.6178894042969H1758.5752258300781V-1.333343505859375H1944.5374603271484V-512.6178894042969H2153.0755004882812Z M2430.0629272460938 -697.7618865966797 2220.0 -475.6486053466797V-1.2961578369140625H2405.9622344970703V-146.34669494628906H2687.3602752685547V-1.3333587646484375H2873.322509765625V-697.7619018554688ZM2405.9622344970703 -332.3461151123047V-401.6356506347656L2510.1382751464844 -511.79966735839844H2687.3602752685547V-332.3461151123047Z  M4010.359115600586 -404.0159606933594V-697.7618865966797H3366.0V0.8610076904296875H4010.359115600586V-303.03846740722656H3824.3968811035156V-185.10122680664062H3551.9622192382812V-511.79966735839844H3824.3968811035156V-404.0159606933594Z M4812.3211669921875 -519.1637725830078V-705.1260070800781H4324.170318603516L4115.000015258789 -386.4611358642578V0.860992431640625H4812.321182250977V-185.1012420654297H4300.962249755859V-265.697265625H4669.68815612793V-451.6595001220703H4380.256546020508L4424.552749633789 -519.1637878417969Z M5606.535354614258 -701.858642578125H5420.5731201171875L5420.610305786133 -477.3278503417969L5317.438461303711 -699.4783325195312H4919.999984741211V-2.194366455078125H5105.962219238281V-513.51611328125H5198.757369995117L5437.272521972656 -3.0517578125e-05H5606.572525024414Z M6291.075500488281 -698.5801239013672H5688.0V-512.6178894042969H5896.575225830078V-1.333343505859375H6082.537460327148V-512.6178894042969H6291.075500488281Z M7048.3211669921875 -519.1637725830078V-705.1260070800781H6560.170318603516L6351.000015258789 -386.4611358642578V0.860992431640625H7048.321182250977V-185.1012420654297H6536.962249755859V-265.697265625H6905.68815612793V-451.6595001220703H6616.256546020508L6660.552749633789 -519.1637878417969Z M7810.70280456543 -0.403533935546875 7641.2540283203125 -240.0344696044922 7761.943511962891 -323.9778137207031V-698.5801239013672H7154.999984741211V-1.2961578369140625H7340.962219238281V-169.85232543945312H7463.065017700195L7582.713119506836 -0.3663482666015625H7810.70280456543ZM7575.98127746582 -512.6550903320312V-421.19886779785156L7482.070358276367 -355.8517303466797H7340.999404907227V-512.6550750732422Z" fill="#0A6EBD"/></g></svg></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="foot"><b>Carlos Takam Data Center</b><br>Plateforme médicale &amp; performance<br>Version démo · v0.1</div>
+  </aside>
+  <main class="main">
+    <header class="top">
+      <button class="burger" onclick="toggleNav()" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <div><h1 id="ttl">Tableau de bord</h1><div class="crumb" id="crumb">Carlos Takam Academy</div></div>
+      <div class="sp"></div>
+      <span class="demo">Démo · données fictives</span>
+      <button class="bell" onclick="go('notifs')" title="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><i id="bellc"></i></button>
+      <div class="gsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="gq" placeholder="Rechercher un athlète, un coach…"><div class="res" id="gres"></div></div>
+      <div class="user"><div class="av" id="uav"></div><button class="btn" onclick="openPassword()">Mot de passe</button><button class="btn" onclick="logout()">Déconnexion</button></div>
+    </header>
+    <div class="content" id="view"></div>
+  </main>
+</div>
+<div class="ov" id="ov"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= ASSETS ================= */
+let PHOTOS = {}, STAFF = [], ATH = [], CONSULTS = []; // chargés depuis Supabase après connexion
+const ICON_WM = `<svg role="img" aria-label="Carlos Takam Data Center" width="100%" xmlns="http://www.w3.org/2000/svg" viewBox="26 40 934 448"><path d="M274.529 103.927L171.696 102.695L171.454 113.479L204.944 127.539L230.19 124.514L274.408 141.32L274.529 103.927Z" fill="#FFFFFF"/><path d="M225.643 480.601L256.201 350.086L324.517 252.285L337.458 307.66L278.497 349.367L292.157 387.479L225.643 480.601Z" fill="#FFFFFF"/><path d="M372.694 326.352L406.567 387.833L508.606 465.14L454.818 382.446L417.285 379.57L409.368 317.006L372.694 326.352Z" fill="#FFFFFF"/><path d="M330.268 241.501H389.481L407.93 312.693L350.407 322.039L330.268 241.501Z" fill="#FFFFFF"/><path d="M321.641 242.939L257.639 293.992L275.622 309.098L321.641 242.939Z" fill="#FFFFFF"/><path d="M317.225 234.228L400.022 231.437L394.784 122.862L364.431 118.175L359.585 178.209L372.628 201.522L316.067 222.063L317.225 234.228Z" fill="#FFFFFF"/><path d="M333.536 101.668L320.418 107.372L315.451 103.881L302.567 104.73L302.735 107.718L313.397 107.008L315.61 110.313C315.61 110.313 308.794 113.077 303.295 110.762L303.585 113.04L303.323 116.709L304.509 124.468L322.146 124.365C322.146 124.365 338.989 111.751 340.595 104.534L339.95 95.3096L333.536 101.649V101.668Z" fill="#FFFFFF"/><path d="M324.34 46.8809C319.242 47.1516 311.651 50.3541 309.383 52.1747C307.114 54.0047 299.598 59.2145 294.481 69.7274L295.957 87.1028L300.531 91.9391L300.326 100.902L304.425 102.564L316.189 101.789L320.904 105.104L333.004 99.8378L340.996 91.9298C343.125 89.3529 348.493 82.4812 348.904 78.0836C349.446 72.267 344.899 56.4882 344.899 56.4882C344.899 56.4882 329.447 46.6101 324.349 46.8902L324.34 46.8809Z" fill="#FFFFFF"/><path d="M280.579 103.348L282.092 141.544L323.443 208.067L352.919 200.869L358.483 113.301L378.753 113.889L346.579 94.2172L340.725 116.429L321.277 131.115L301.148 130.396L296.675 101.827L280.579 103.348Z" fill="#FFFFFF"/><path d="M297.45 218.59L312.893 216.489L314.023 238.71L297.012 240.96L297.45 218.59Z" fill="#FFFFFF"/><path d="M293.529 217.684L272.765 200.514L258.405 203.791L256.472 210.355L261.897 213.669L253.933 211.55L242.869 212.605L242.794 240.997L250.712 250.455L281.298 250.1L293.221 241.315L293.529 217.684Z" fill="#FFFFFF"/><path d="M139.635 101.696L102.036 102.321L88.7876 113.451C88.7876 113.451 86.4441 128.184 88.5729 137.978L105.78 149.788L131.372 147.669C131.372 147.669 133.622 137.305 133.416 131.246L116.041 141.61L105.323 124.906L121.101 110.472L110.346 125.355L118.851 135.625L139.728 118.95L139.625 101.686L139.635 101.696Z" fill="#FFFFFF"/><path d="M142.846 101.696L142.52 116.308L148.57 116.438L148.318 127.698L159.353 127.95L159.605 116.69L169.063 116.896L169.39 102.293L142.846 101.696Z" fill="#FFFFFF"/><path d="M102.307 62.4169L116.34 94.8988H98.6937L81.0476 110.939C81.0476 110.939 76.2393 131.75 81.4491 143.822L105.108 157.855H114.22L104.51 189.338L98.1615 159.405L68.0138 174.101L75.4363 146.231L44.3549 148.836L75.4363 120.966L32.5255 102.116L80.6181 100.314L56.3898 66.2262L100.505 87.8777L102.307 62.4169Z" fill="#FFFFFF"/><path d="M516.223 252.691V279.653H486.065V353.875H459.103V279.653H428.799V252.691H516.223Z" fill="#FFFFFF"/><path d="M555.082 252.837H619.305V353.884H592.343V332.866H551.603V353.884H524.641V285.022L555.082 252.837ZM551.603 305.894H592.343V279.799H566.686L551.612 295.75V305.894H551.603Z" fill="#FFFFFF"/><path d="M724.99 252.408V285.168L696.138 304.89L724.99 321.708V353.893H698.028V337.221L665.122 317.937V353.893H638.159V252.408H665.122V293.577L698.028 270.961V252.408H724.99Z" fill="#FFFFFF"/><path d="M770.359 252.837H834.582V353.884H807.62V332.866H766.88V353.884H739.918V285.022L770.359 252.837ZM766.88 305.894H807.62V279.799H781.964L766.889 295.75V305.894H766.88Z" fill="#FFFFFF"/><path d="M954.255 282.274V353.893H928.909V297.357L917.185 289.669V353.893H891.839V279.087H878.208V353.893H852.862V252.125H908.192L954.255 282.283V282.274Z" fill="#FFFFFF"/><path d="M506.535 186.98H484.083V173.941H451.26V213.403H484.083V199.16H506.535V235.846H428.808V151.48H506.535V186.98Z" fill="#FFFFFF"/><path d="M545.394 151.499H598.862V235.617H576.41V218.114H542.5V235.617H520.048V178.287L545.394 151.49V151.499ZM542.491 195.672H576.41V173.95H555.045L542.491 187.226V195.672Z" fill="#FFFFFF"/><path d="M693.599 235.617L666.08 235.736L651.599 215.22H636.872V235.617H614.42V151.38H687.683V196.64L673.083 206.774L693.599 235.617ZM665.249 173.823H636.881V192.768H653.9L665.249 184.925V173.823Z" fill="#FFFFFF"/><path d="M779.407 193.499L780.01 235.864H704.337V151.143H726.789V213.421H757.321L757.083 193.873L779.407 193.508V193.499Z" fill="#FFFFFF"/><path d="M789.88 151.371H863.389V235.855H810.423L789.88 212.919V151.371ZM842.727 213.412V173.823H810.524V203.752L819.07 213.403H842.718L842.727 213.412Z" fill="#FFFFFF"/><path d="M954.255 151.371V173.823H920.956L954.118 196.028V235.855H878.034V201.579H903.627V213.403H928.525V207.13L877.623 173.22V151.371H954.255Z" fill="#FFFFFF"/><g transform="translate(511.782,410.448) scale(0.05653,0.06062)"><path d="M466.1619110107422 -697.7618865966797H64.0V-1.2961578369140625L717.3224945068359 -0.0316162109375V-467.5406494140625ZM531.3602600097656 -185.99383544921875H249.96221923828125V-511.7996520996094H393.8597869873047L531.3602600097656 -385.75445556640625Z M1026.0629272460938 -697.7618865966797 816.0 -475.6486053466797V-1.2961578369140625H1001.9622344970703V-146.34669494628906H1283.3602752685547V-1.3333587646484375H1469.322509765625V-697.7619018554688ZM1001.9622344970703 -332.3461151123047V-401.6356506347656L1106.1382751464844 -511.79966735839844H1283.3602752685547V-332.3461151123047Z M2153.0755004882812 -698.5801239013672H1550.0V-512.6178894042969H1758.5752258300781V-1.333343505859375H1944.5374603271484V-512.6178894042969H2153.0755004882812Z M2430.0629272460938 -697.7618865966797 2220.0 -475.6486053466797V-1.2961578369140625H2405.9622344970703V-146.34669494628906H2687.3602752685547V-1.3333587646484375H2873.322509765625V-697.7619018554688ZM2405.9622344970703 -332.3461151123047V-401.6356506347656L2510.1382751464844 -511.79966735839844H2687.3602752685547V-332.3461151123047Z  M4010.359115600586 -404.0159606933594V-697.7618865966797H3366.0V0.8610076904296875H4010.359115600586V-303.03846740722656H3824.3968811035156V-185.10122680664062H3551.9622192382812V-511.79966735839844H3824.3968811035156V-404.0159606933594Z M4812.3211669921875 -519.1637725830078V-705.1260070800781H4324.170318603516L4115.000015258789 -386.4611358642578V0.860992431640625H4812.321182250977V-185.1012420654297H4300.962249755859V-265.697265625H4669.68815612793V-451.6595001220703H4380.256546020508L4424.552749633789 -519.1637878417969Z M5606.535354614258 -701.858642578125H5420.5731201171875L5420.610305786133 -477.3278503417969L5317.438461303711 -699.4783325195312H4919.999984741211V-2.194366455078125H5105.962219238281V-513.51611328125H5198.757369995117L5437.272521972656 -3.0517578125e-05H5606.572525024414Z M6291.075500488281 -698.5801239013672H5688.0V-512.6178894042969H5896.575225830078V-1.333343505859375H6082.537460327148V-512.6178894042969H6291.075500488281Z M7048.3211669921875 -519.1637725830078V-705.1260070800781H6560.170318603516L6351.000015258789 -386.4611358642578V0.860992431640625H7048.321182250977V-185.1012420654297H6536.962249755859V-265.697265625H6905.68815612793V-451.6595001220703H6616.256546020508L6660.552749633789 -519.1637878417969Z M7810.70280456543 -0.403533935546875 7641.2540283203125 -240.0344696044922 7761.943511962891 -323.9778137207031V-698.5801239013672H7154.999984741211V-1.2961578369140625H7340.962219238281V-169.85232543945312H7463.065017700195L7582.713119506836 -0.3663482666015625H7810.70280456543ZM7575.98127746582 -512.6550903320312V-421.19886779785156L7482.070358276367 -355.8517303466797H7340.999404907227V-512.6550750732422Z" fill="#FFFFFF"/></g></svg>`;
+const TODAY = new Date(2026, 10, 30); // 30 Nov 2026
+
+/* ================= HELPERS ================= */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const fmt = (d) => d ? new Date(d).toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric" }) : "—";
+const ageOf = (dob) => { const d = new Date(dob); let a = TODAY.getFullYear() - d.getFullYear(); const m = TODAY.getMonth() - d.getMonth(); if (m < 0 || (m === 0 && TODAY.getDate() < d.getDate())) a--; return a; };
+const daysTo = (d) => Math.round((new Date(d) - TODAY) / 86400000);
+const iso = (d) => { const x = new Date(d); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); };
+
+/* ================= REFERENCE DATA ================= */
+const SPORTS = {
+  "Boxe": { main: true, draws: true, ko: true, methods: ["KO", "TKO", "Décision unanime", "Décision partagée", "Décision majoritaire"], lossMethods: ["KO", "TKO", "Décision"] },
+  "Judo": { main: true, draws: false, ko: false, methods: ["Ippon", "Waza-ari", "Shido (pénalités)", "Golden score"], lossMethods: ["Ippon", "Waza-ari", "Shido", "Hansoku-make"] },
+  "MMA": { main: true, draws: true, ko: true, methods: ["KO/TKO", "Soumission", "Décision unanime", "Décision partagée"], lossMethods: ["KO/TKO", "Soumission", "Décision"] },
+  "Kickboxing": { main: false, draws: true, ko: true, methods: ["KO", "TKO", "Décision"], lossMethods: ["KO", "Décision"] },
+  "Muay-thaï": { main: false, draws: true, ko: true, methods: ["KO", "TKO", "Décision"], lossMethods: ["KO", "Décision"] },
+  "Lutte": { main: false, draws: false, ko: false, methods: ["Tombé", "Supériorité technique", "Points"], lossMethods: ["Tombé", "Points"] },
+  "Lutte sénégalaise": { main: false, draws: true, ko: false, methods: ["Mise à terre", "Sortie d’aire", "Décision"], lossMethods: ["Mise à terre", "Décision"] },
+  "Karaté": { main: false, draws: false, ko: false, methods: ["Points (Ippon/Waza-ari/Yuko)", "Senshu", "Hantei"], lossMethods: ["Points", "Hantei"] },
+};
+const SPORT_EX = {
+  "Boxe": ["Rounds au sac (3×3 min)", "Coups/minute (pao)", "Esquive-remise (réflexe)", "Shadow boxing technique"],
+  "Judo": ["Uchi-komi (rép./30 s)", "Nage-komi", "Randori (endurance)", "Test SJFT"],
+  "MMA": ["Transitions lutte-frappe", "Défense de takedown", "Ground & pound", "Contrôle au sol"],
+  "Kickboxing": ["Combinaisons pieds-poings", "Low-kicks au pao", "Rounds au sac", "Garde & déplacement"],
+  "Muay-thaï": ["Clinch (rounds)", "Teeps & middle-kicks", "Coudes & genoux au pao", "Rounds au sac"],
+  "Lutte": ["Sprawls (rép.)", "Pénétration double-leg", "Pont de lutte", "Bridges & sorties"],
+  "Lutte sénégalaise": ["Saisies & projections", "Poussée (force)", "Équilibre en appui", "Combats d’entraînement"],
+  "Karaté": ["Kumite (rondes)", "Vitesse gyaku-zuki", "Kata (précision)", "Déplacements & distance"],
+};
+const W_CATS = {
+  "Boxe": { M: ["Mouche (-51 kg)", "Coq (-54 kg)", "Plume (-57 kg)", "Léger (-61 kg)", "Super-léger (-63,5 kg)", "Welter (-66,7 kg)", "Moyen (-72,6 kg)", "Mi-lourd (-79,4 kg)", "Lourd-léger (-90,7 kg)", "Lourd (+90,7 kg)"], F: ["Mouche (-51 kg)", "Coq (-54 kg)", "Plume (-57 kg)", "Léger (-60 kg)", "Welter (-66 kg)", "Moyen (-75 kg)"] },
+  "Judo": { M: ["-60 kg", "-66 kg", "-73 kg", "-81 kg", "-90 kg", "-100 kg", "+100 kg"], F: ["-48 kg", "-52 kg", "-57 kg", "-63 kg", "-70 kg", "-78 kg", "+78 kg"] },
+  "MMA": { M: ["Mouche (-56,7 kg)", "Coq (-61,2 kg)", "Plume (-65,8 kg)", "Léger (-70,3 kg)", "Welter (-77,1 kg)", "Moyen (-83,9 kg)", "Mi-lourd (-93 kg)", "Lourd (-120 kg)"], F: ["Paille (-52,2 kg)", "Mouche (-56,7 kg)", "Coq (-61,2 kg)", "Plume (-65,8 kg)"] },
+  "_": { M: ["-57 kg", "-63 kg", "-67 kg", "-71 kg", "-75 kg", "-81 kg", "-86 kg", "-91 kg", "+91 kg"], F: ["-52 kg", "-56 kg", "-60 kg", "-65 kg", "-70 kg", "+70 kg"] },
+};
+const YOUTH_CATS = { M: ["-40 kg", "-45 kg", "-50 kg", "-55 kg", "-60 kg", "-66 kg", "-73 kg", "+73 kg"], F: ["-36 kg", "-40 kg", "-44 kg", "-48 kg", "-52 kg", "-57 kg", "+57 kg"] };
+const ACADEMIES = ["Kigali", "Gashora", "Yaoundé", "Abidjan"];
+const NAT = { RW: { n: "Rwanda", f: "🇷🇼" }, CM: { n: "Cameroun", f: "🇨🇲" }, CI: { n: "Côte d’Ivoire", f: "🇨🇮" }, UG: { n: "Ouganda", f: "🇺🇬" }, SN: { n: "Sénégal", f: "🇸🇳" }, CH: { n: "Suisse", f: "🇨🇭" } };
+/* ================= STAFF ================= */
+const staffById = (id) => STAFF.find(s => s.id === id);
+
+const avg = (arr) => arr.reduce((s, v) => s + v, 0) / (arr.length || 1);
+
+const WEEKS = 8, DAYS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
+function trainCell(a) { const T = a.train; if (T.mode === "pro") return `<span style="font-weight:600;white-space:nowrap">${T.avg} h/sem</span>`;
+  const col = T.target ? (T.ok ? "ok" : "bad") : "grey"; return `<span class="b ${col}" title="${T.done}/${T.due} séances">${T.rate} %</span>`; }
+function vbars(vals, opts = {}) { const max = Math.max(opts.max || 0, ...vals, 1), w = 560, h = 180, pad = 26, bw = (w - pad * 2) / vals.length;
+  let g = ""; if (opts.line != null) { const y = h - 24 - opts.line / max * (h - 44); g += `<line x1="${pad}" x2="${w - pad}" y1="${y}" y2="${y}" stroke="#DC2626" stroke-dasharray="5 4"/><text x="${w - pad}" y="${y - 6}" text-anchor="end" font-size="11" fill="#DC2626" font-weight="700">${opts.lineLabel}</text>`; }
+  vals.forEach((v, i) => { const bh = v / max * (h - 44), x = pad + i * bw + bw * 0.18, y = h - 24 - bh; const c = opts.color ? opts.color(v, i) : "#0A6EBD";
+    g += `<rect x="${x}" y="${y}" width="${bw * 0.64}" height="${Math.max(bh, 1)}" rx="4" fill="${c}"/><text x="${x + bw * 0.32}" y="${y - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="#0D1B2A">${opts.fmt ? opts.fmt(v, i) : v}</text><text x="${x + bw * 0.32}" y="${h - 6}" text-anchor="middle" font-size="11" fill="#5B6B7C">S-${vals.length - i}</text>`; });
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%">${g}</svg>`; }
+/* fitness status: derived */
+function fitness(a) {
+  const reasons = [];
+  const cert = a.admin.find(x => x.k === "cert");
+  if (cert && cert.s === "bad") reasons.push("Certificat médical manquant ou expiré");
+  if (a.minor) { const p = a.admin.find(x => x.k === "parent"); if (p && p.s === "bad") reasons.push("Autorisation parentale manquante"); }
+  const lic = a.admin.find(x => x.k === "lic"); if (lic && lic.s === "bad") reasons.push("Licence non valide");
+  const active = CONSULTS.filter(c => c.athlete === a.id && c.rest && c.rts && daysTo(c.rts) > 0);
+  if (active.length) reasons.push("Arrêt médical jusqu’au " + fmt(active.sort((x, y) => new Date(y.rts) - new Date(x.rts))[0].rts));
+  if (a.health.filled && a.health.injury && a.health.injury.concussion) reasons.push("Protocole commotion en cours");
+  return { fit: reasons.length === 0, reasons };
+}
+function adminStatus(a) { if (a.admin.some(x => x.s === "bad")) return "bad"; if (a.admin.some(x => x.s === "warn")) return "warn"; return "ok"; }
+function perfScore(a) {
+  const t = avg(Object.values(a.tests)), s = avg(a.specific.map(x => x.v));
+  const n = a.rec.w + a.rec.l + (a.rec.d || 0); const ratio = n ? a.rec.w / n * 100 : null;
+  return Math.round(ratio == null ? (t * 0.55 + s * 0.45) : (t * 0.35 + s * 0.3 + ratio * 0.35));
+}
+const fullName = (a) => a.first + " " + a.last;
+const initials = (n) => n.split(" ").filter(Boolean).slice(0, 2).map(x => x[0]).join("").toUpperCase();
+const avColor = (s) => { const c = ["#0A6EBD", "#123A5E", "#0E7490", "#1D4ED8", "#0F766E", "#334155", "#075493"]; let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) % 997; return c[h % c.length]; };
+function avatar(a, cls = "") {
+  if (a.photo) return `<div class="av ${cls}" style="background-image:url(${PHOTOS[a.photo]})"></div>`;
+  const n = a.first ? fullName(a) : a.name; return `<div class="av ${cls}" style="background:${avColor(n)}">${esc(initials(n.replace(/^Dr /, "")))}</div>`;
+}
+const recStr = (a) => { const S = SPORTS[a.sport]; if (a.real && !a.rec.w && !a.rec.l) return "à compléter"; return S.draws ? `${a.rec.w}-${a.rec.l}-${a.rec.d || 0}` : `${a.rec.w}-${a.rec.l}`; };
+const typeBadge = (t) => `<span class="b ${t === "Pro" ? "navy" : t === "Amateur" ? "blue" : "grey"}">${t}</span>`;
+const fitBadge = (f) => f.fit ? `<span class="b ok">Apte</span>` : `<span class="b bad">Inapte</span>`;
+const stLabel = { ok: "À jour", warn: "Expire bientôt", bad: "Manquant / expiré" };
+
+/* ================= CHARTS (SVG) ================= */
+function radar(labels, values, size = 260, compare = null) {
+  const cx = size / 2, cy = size / 2, R = size / 2 - 38, n = labels.length;
+  const pt = (i, v) => { const ang = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + Math.cos(ang) * R * v / 100, cy + Math.sin(ang) * R * v / 100]; };
+  let g = "";
+  [25, 50, 75, 100].forEach(l => { g += `<polygon points="${labels.map((_, i) => pt(i, l).join(",")).join(" ")}" fill="none" stroke="#E2E8F0"/>`; });
+  labels.forEach((lab, i) => { const [x, y] = pt(i, 100); const [tx, ty] = pt(i, 122); g += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#E2E8F0"/><text x="${tx}" y="${ty}" font-size="11" fill="#5B6B7C" text-anchor="middle" dominant-baseline="middle" font-weight="600">${esc(lab)}</text>`; });
+  if (compare) g += `<polygon points="${compare.map((v, i) => pt(i, v).join(",")).join(" ")}" fill="rgba(91,107,124,.08)" stroke="#94A3B8" stroke-dasharray="4 3"/>`;
+  g += `<polygon points="${values.map((v, i) => pt(i, v).join(",")).join(" ")}" fill="rgba(10,110,189,.18)" stroke="#0A6EBD" stroke-width="2"/>`;
+  values.forEach((v, i) => { const [x, y] = pt(i, v); g += `<circle cx="${x}" cy="${y}" r="3.5" fill="#0A6EBD"/>`; });
+  return `<svg viewBox="0 0 ${size} ${size}" width="100%" style="max-width:${size + 40}px;display:block;margin:auto">${g}</svg>`;
+}
+function hbars(rows, max, color = "#0A6EBD") {
+  return `<div style="display:flex;flex-direction:column;gap:9px">${rows.map(r => `<div class="hb-row" style="display:grid;grid-template-columns:140px 1fr 44px;align-items:center;gap:10px;font-size:13px"><span style="color:var(--muted);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r[0])}</span><div class="bar" style="height:10px"><i style="width:${(r[1] / max * 100).toFixed(1)}%;background:${r[2] || color}"></i></div><b style="text-align:right">${r[1]}</b></div>`).join("")}</div>`;
+}
+function donut(parts, size = 170, center = "") {
+  const tot = parts.reduce((s, p) => s + p[1], 0); let a0 = -Math.PI / 2; const R = size / 2 - 6, r = R - 24, c = size / 2; let g = "";
+  parts.forEach(p => { if (!p[1]) return; const a1 = a0 + p[1] / tot * Math.PI * 2; const big = a1 - a0 > Math.PI ? 1 : 0;
+    const P = (ang, rad) => [c + Math.cos(ang) * rad, c + Math.sin(ang) * rad];
+    const [x0, y0] = P(a0, R), [x1, y1] = P(a1 - 0.0001, R), [x2, y2] = P(a1 - 0.0001, r), [x3, y3] = P(a0, r);
+    g += `<path d="M${x0},${y0} A${R},${R} 0 ${big} 1 ${x1},${y1} L${x2},${y2} A${r},${r} 0 ${big} 0 ${x3},${y3} Z" fill="${p[2]}"/>`; a0 = a1; });
+  return `<div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap"><svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" style="flex:0 0 auto">${g}<text x="${c}" y="${c - 4}" text-anchor="middle" font-size="24" font-weight="800" fill="#0D1B2A">${center || tot}</text><text x="${c}" y="${c + 15}" text-anchor="middle" font-size="11" fill="#5B6B7C">athlètes</text></svg><div class="list" style="flex:1">${parts.map(p => `<div style="display:flex;align-items:center;gap:8px;font-size:13px;padding:3px 0"><i style="width:10px;height:10px;border-radius:3px;background:${p[2]};display:inline-block"></i><span style="flex:1">${esc(p[0])}</span><b>${p[1]}</b><span style="color:var(--muted);width:40px;text-align:right">${Math.round(p[1] / tot * 100)}%</span></div>`).join("")}</div></div>`;
+}
+function line(points, w = 520, h = 170) {
+  const pad = 28, xs = (i) => pad + i * (w - pad * 2) / (points.length - 1), min = Math.min(...points.map(p => p.v)) - 8, max = Math.max(...points.map(p => p.v)) + 8;
+  const ys = (v) => h - 24 - (v - min) / (max - min) * (h - 44);
+  let g = ""; [0, 0.5, 1].forEach(t => { const y = 20 + t * (h - 44); g += `<line x1="${pad}" x2="${w - pad}" y1="${y}" y2="${y}" stroke="#EEF2F6"/>`; });
+  const d = points.map((p, i) => (i ? "L" : "M") + xs(i) + "," + ys(p.v)).join(" ");
+  g += `<path d="${d} L${xs(points.length - 1)},${h - 24} L${xs(0)},${h - 24} Z" fill="rgba(10,110,189,.08)"/><path d="${d}" fill="none" stroke="#0A6EBD" stroke-width="2.5"/>`;
+  points.forEach((p, i) => { g += `<circle cx="${xs(i)}" cy="${ys(p.v)}" r="4" fill="#fff" stroke="#0A6EBD" stroke-width="2"/><text x="${xs(i)}" y="${ys(p.v) - 10}" font-size="11" text-anchor="middle" fill="#0D1B2A" font-weight="700">${p.v}</text><text x="${xs(i)}" y="${h - 6}" font-size="11" text-anchor="middle" fill="#5B6B7C">${new Date(p.m).toLocaleDateString("fr-FR", { month: "short" })}</text>`; });
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%">${g}</svg>`;
+}
+function gauge(v, label, good = "high") {
+  const col = good === "high" ? (v >= 70 ? "#16A34A" : v >= 45 ? "#D97706" : "#DC2626") : (v <= 30 ? "#16A34A" : v <= 55 ? "#D97706" : "#DC2626");
+  const R = 46, C = Math.PI * R;
+  return `<div class="gauge"><svg viewBox="0 0 120 70" width="150"><path d="M14,62 A${R},${R} 0 0 1 106,62" fill="none" stroke="#EEF2F6" stroke-width="11" stroke-linecap="round"/><path d="M14,62 A${R},${R} 0 0 1 106,62" fill="none" stroke="${col}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${C * v / 100} ${C}"/><text x="60" y="58" text-anchor="middle" font-size="22" font-weight="800" fill="#0D1B2A">${v}</text></svg><b style="font-size:12.5px">${label}</b></div>`;
+}
+
+/* ================= ROUTER ================= */
+const ICONS = {
+  dash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
+  ath: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.3.2 4 1.8 4.5 4.5"/></svg>',
+  staff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M12 11v5M9.5 13.5h5"/></svg>',
+  med: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>',
+  adm: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 14l2.5 2.5L16 11"/></svg>',
+  mgr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="3.5"/><path d="M5 21c.7-4 3.5-6.5 7-6.5s6.3 2.5 7 6.5"/><path d="M12 14.5l-1.5 2.5L12 21l1.5-4z"/></svg>',
+  bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>',
+};
+let ROUTE = { v: "dash" };
+function toggleNav(on) { const s = document.getElementById("side"), o = on ?? !s.classList.contains("open"); s.classList.toggle("open", o); document.getElementById("scrim").classList.toggle("open", o); }
+function go(v, p = {}) { ROUTE = { v, ...p }; toggleNav(false); render(); window.scrollTo(0, 0); }
+/* ================= NOTIFICATIONS ================= */
+const NREAD_KEY = "ctdc_notif_read_v1";
+let NREAD = new Set(); try { NREAD = new Set(JSON.parse(localStorage.getItem(NREAD_KEY) || "[]")); } catch (e) { }
+const saveRead = () => { try { localStorage.setItem(NREAD_KEY, JSON.stringify([...NREAD])); } catch (e) { } };
+const NTYPES = { conv: ["Blessures & convalescence", "🩹"], contract: ["Contrats pros", "📝"], health: ["Examens de santé", "🩺"], lic: ["Licences", "🪪"], other: ["Autres documents", "📄"] };
+function buildNotifs() {
+  const out = [];
+  CONSULTS.forEach(c => { const a = ATH.find(x => x.id === c.athlete); const dd = daysTo(c.date);
+    if (c.motif === "Blessure" && dd <= 0 && dd >= -60) out.push({ id: "inj-" + c.id, type: "conv", lvl: c.severity === "Élevée" ? "bad" : "warn", a, date: c.date, tab: "consults", title: `${fullName(a)} s’est blessé${a.sex === "F" ? "e" : ""} : diagnostic reçu`, desc: `${esc(c.desc)} (${esc(c.zone)}) · gravité ${c.severity.toLowerCase()} · ${c.rest ? "arrêt jusqu’au " + fmt(c.rts) : "pas d’arrêt"}. Examen réalisé par ${esc(staffById(c.by).name)}.` });
+    if (c.rest && c.rts) { const d = daysTo(c.rts); if (d <= 0 && d >= -60) out.push({ id: "conv-" + c.id, type: "conv", lvl: "ok", a, date: c.rts, tab: "consults", title: `${fullName(a)} a terminé sa convalescence`, desc: `Fin de l’arrêt (${esc(c.zone)}) le ${fmt(c.rts)}. Reprise progressive à valider par ${esc(staffById(c.by).name)}.` }); } });
+  const HEALTH = ["cert", "ecg", "eye", "mri"];
+  ATH.forEach(a => a.admin.forEach(x => { if (x.s === "ok") return;
+    const type = HEALTH.includes(x.k) ? "health" : x.k === "lic" ? "lic" : x.k === "contract" ? "contract" : "other";
+    const date = x.s === "bad" ? (x.date || iso(addDays(TODAY, -((a.id.charCodeAt(5) + x.k.length) % 20)))) : iso(addDays(TODAY, -((a.id.charCodeAt(6) + x.k.length) % 6)));
+    let title, desc;
+    if (type === "contract") { if (x.s !== "bad") return; title = `Contrat expiré : ${fullName(a)}`; desc = `Le contrat de ${fullName(a)} avec la Carlos Takam Academy (signé le ${fmt(x.start)}) est arrivé à expiration le ${fmt(x.date)}. Renouvellement à traiter avec ${esc(staffById(a.manager).name)} (manager).`; }
+    else if (type === "health") { title = x.s === "bad" ? `${fullName(a)} n’a pas fait son examen annuel` : `Examen annuel à renouveler : ${fullName(a)}`; desc = x.s === "bad" ? `${x.label} ${x.date ? "expiré depuis le " + fmt(x.date) : "jamais fourni"}.${x.k === "cert" ? " L’athlète est inapte à la compétition." : ""}` : `${x.label} expire le ${fmt(x.date)} (dans ${daysTo(x.date)} j). Prendre rendez-vous.`; }
+    else if (type === "lic") { title = x.s === "bad" ? `Problème de licence : ${fullName(a)}` : `Licence à renouveler : ${fullName(a)}`; desc = x.s === "bad" ? `${x.label} ${x.date ? "expirée depuis le " + fmt(x.date) : "non renouvelée"}. L’athlète ne peut pas être engagé en compétition.` : `${x.label} expire le ${fmt(x.date)} (dans ${daysTo(x.date)} j). Lancer le renouvellement auprès de la fédération.`; }
+    else { title = `${x.label} : ${x.s === "bad" ? "manquant" : "à renouveler"}`; desc = `${fullName(a)} · ${x.date ? (x.s === "bad" ? "expiré le " : "expire le ") + fmt(x.date) : "non fourni"}.`; }
+    out.push({ id: `${x.k}-${a.id}`, type, lvl: x.s, a, date, tab: "admin", title, desc }); }));
+  return out.sort((p, q) => new Date(q.date) - new Date(p.date) || (p.lvl === "bad" ? -1 : 1));
+}
+function unreadCount() { return buildNotifs().filter(n => !NREAD.has(n.id)).length; }
+const NF = { type: "", only: false };
+function ago(d) { const n = -daysTo(d); return n <= 0 ? "Aujourd’hui" : n === 1 ? "Hier" : n < 30 ? `Il y a ${n} j` : fmt(d); }
+function viewNotifs() {
+  setTitle("Notifications", "Alertes santé, convalescence et licences");
+  const all = buildNotifs();
+  const list = all.filter(n => (!NF.type || n.type === NF.type) && (!NF.only || !NREAD.has(n.id)));
+  const cnt = (k) => all.filter(n => n.type === k).length;
+  $("#view").innerHTML = `<div class="grid" style="grid-template-columns:repeat(5,1fr)">${Object.entries(NTYPES).map(([k, [l, ic]]) => `<div class="card kpi" style="cursor:pointer;${NF.type === k ? "border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-m)" : ""}" onclick="NF.type=NF.type==='${k}'?'':'${k}';viewNotifs()"><span class="l">${ic} ${l}</span><span class="v">${cnt(k)}</span><span class="s">${all.filter(n => n.type === k && !NREAD.has(n.id)).length} non lue(s)</span></div>`).join("")}</div>
+  <div class="card" style="margin-top:16px"><div class="toolbar"><div class="chips"><span class="chip ${!NF.type ? "on" : ""}" onclick="NF.type='';viewNotifs()">Toutes</span>${Object.entries(NTYPES).map(([k, [l]]) => `<span class="chip ${NF.type === k ? "on" : ""}" onclick="NF.type='${k}';viewNotifs()">${l}</span>`).join("")}</div>
+  <label style="display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted);margin-left:8px"><input type="checkbox" ${NF.only ? "checked" : ""} onchange="NF.only=this.checked;viewNotifs()"> Non lues uniquement</label>
+  <button class="btn" style="margin-left:auto" onclick="markAllRead()">Tout marquer comme lu</button></div>
+  ${list.map(n => `<div class="nf ${NREAD.has(n.id) ? "" : "unread"}" onclick="openNotif('${n.id}','${n.a.id}','${n.tab}')"><div class="ic ${n.lvl}">${NTYPES[n.type][1]}</div>${avatar(n.a)}<div style="flex:1;min-width:0"><div class="nt">${esc(n.title)}</div><div class="nd">${n.desc}</div><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><span class="b ${n.lvl === "blue" ? "blue" : n.lvl}">${NTYPES[n.type][0]}</span><span class="b grey">${n.a.type} · ${n.a.sport} · ${n.a.academy}</span></div></div><div class="when">${ago(n.date)}</div></div>`).join("") || '<div class="empty">Aucune notification.</div>'}</div>`;
+}
+function openNotif(id, aid, tab) { NREAD.add(id); saveRead(); go("athlete", { id: aid, tab }); }
+function markAllRead() { buildNotifs().forEach(n => NREAD.add(n.id)); saveRead(); render(); toast("Toutes les notifications sont lues"); }
+
+function renderNav() {
+  const uc = unreadCount(); const bc = document.getElementById("bellc"); if (bc) { bc.textContent = uc > 99 ? "99+" : uc; bc.style.display = uc ? "inline-flex" : "none"; }
+  const items = [["dash", "Tableau de bord", "dash"], ["athletes", "Athlètes", "ath", ATH.length], ["managers", "Managers", "mgr", STAFF.filter(s => s.role === "Manager").length], ["staff", "Coachs & staff médical", "staff", STAFF.filter(s => s.role !== "Manager").length], ["notifs", "Notifications", "bell", unreadCount() || null], ["consults", "Fiches de liaison", "med", CONSULTS.length], ["admin", "Conformité administrative", "adm"]];
+  $("#nav").innerHTML = `<div class="sep">Navigation</div>` + items.map(([k, l, ic, c]) => `<button class="${ROUTE.v === k || (k === "athletes" && ROUTE.v === "athlete") || (k === "staff" && ROUTE.v === "person" && staffById(ROUTE.id)?.role !== "Manager") || (k === "managers" && ROUTE.v === "person" && staffById(ROUTE.id)?.role === "Manager") ? "on" : ""}" onclick="go('${k}')">${ICONS[ic]}<span>${l}</span>${c != null ? `<span class="cnt${k === "notifs" ? " hot" : ""}">${c}</span>` : ""}</button>`).join("") +
+    `<div class="sep">Académies</div>` + ACADEMIES.map(ac => `<button onclick="F.academy='${ac}';go('athletes')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>${ac}</span><span class="cnt">${ATH.filter(a => a.academy === ac).length}</span></button>`).join("");
+}
+function setTitle(t, c) { $("#ttl").textContent = t; $("#crumb").textContent = c; }
+function render() {
+  renderNav();
+  const v = ROUTE.v;
+  if (v === "dash") viewDash(); else if (v === "athletes") viewAthletes(); else if (v === "athlete") viewAthlete(ROUTE.id);
+  else if (v === "staff") viewStaff(); else if (v === "managers") viewManagers(); else if (v === "notifs") viewNotifs(); else if (v === "person") viewPerson(ROUTE.id); else if (v === "consults") viewConsults(); else if (v === "admin") viewAdmin();
+}
+
+/* ================= DASHBOARD ================= */
+function viewDash() {
+  setTitle("Tableau de bord", "Carlos Takam Academy · au " + fmt(TODAY));
+  const fitN = ATH.filter(a => fitness(a).fit).length;
+  const injured = ATH.filter(a => a.health.filled && a.health.injury).length;
+  const adminBad = ATH.filter(a => adminStatus(a) === "bad").length;
+  const expSoon = ATH.reduce((s, a) => s + a.admin.filter(x => x.s === "warn").length, 0);
+  const bySport = Object.keys(SPORTS).map(s => [s, ATH.filter(a => a.sport === s).length, SPORTS[s].main ? "#0A6EBD" : "#7FB3DE"]).sort((x, y) => y[1] - x[1]);
+  const byAc = ACADEMIES.map(ac => [ac, ATH.filter(a => a.academy === ac).length]);
+  const natParts = [["Rwanda", "RW", "#0A6EBD"], ["Cameroun", "CM", "#123A5E"], ["Côte d’Ivoire", "CI", "#4A9AD8"], ["Ouganda", "UG", "#9CC6EA"], ["Sénégal", "SN", "#0E7490"]].map(([n, k, c]) => [n, ATH.filter(a => a.nat === k).length, c]);
+  const types = [["Athlètes pro", ATH.filter(a => a.type === "Pro").length, "#0B1F33"], ["Amateurs", ATH.filter(a => a.type === "Amateur").length, "#0A6EBD"], ["Clients", ATH.filter(a => a.type === "Client").length, "#9CC6EA"]];
+  const alerts = [];
+  ATH.forEach(a => a.admin.forEach(x => { if (x.s !== "ok") alerts.push({ a, x }); }));
+  alerts.sort((p, q) => (p.x.s === "bad" ? 0 : 1) - (q.x.s === "bad" ? 0 : 1) || (new Date(p.x.date || 0) - new Date(q.x.date || 0)));
+  const recent = [...CONSULTS].sort((p, q) => new Date(q.date) - new Date(p.date)).slice(0, 6);
+  const top = [...ATH].filter(a => a.type !== "Client").sort((p, q) => perfScore(q) - perfScore(p)).slice(0, 6);
+  $("#view").innerHTML = `
+  <div class="grid g4">
+    <div class="card kpi hot"><span class="l">Athlètes suivis</span><span class="v">${ATH.length}</span><span class="s">${ATH.filter(a => a.type === "Pro").length} pros · ${ATH.filter(a => a.type === "Amateur").length} amateurs · ${ATH.filter(a => a.type === "Client").length} clients</span></div>
+    <div class="card kpi"><span class="l">Aptes à la compétition</span><span class="v" style="color:var(--ok)">${fitN}<small style="font-size:15px;color:var(--muted);font-weight:600"> / ${ATH.length}</small></span><span class="s">${ATH.length - fitN} athlètes inaptes actuellement</span></div>
+    <div class="card kpi"><span class="l">Blessures en cours</span><span class="v" style="color:var(--warn)">${injured}</span><span class="s">${ATH.filter(a => a.health.injury?.concussion).length} protocole(s) commotion</span></div>
+    <div class="card kpi"><span class="l">Dossiers incomplets</span><span class="v" style="color:var(--bad)">${adminBad}</span><span class="s">${expSoon} document(s) expirent sous 30 jours</span></div>
+  </div>
+  <div class="grid g3" style="margin-top:16px">
+    <div class="card"><div class="hd"><h3>Répartition par sport</h3><span class="sub">foncé = sport principal</span></div><div class="bd">${hbars(bySport, Math.max(...bySport.map(x => x[1])))}</div></div>
+    <div class="card"><div class="hd"><h3>Nationalités</h3></div><div class="bd">${donut(natParts)}</div></div>
+    <div class="card"><div class="hd"><h3>Types de sportifs</h3></div><div class="bd">${donut(types)}<div class="legend"><span><i style="background:#16A34A"></i>${ATH.filter(a => !a.minor).length} majeurs</span><span><i style="background:#D97706"></i>${ATH.filter(a => a.minor).length} mineurs</span><span><i style="background:#0A6EBD"></i>${ATH.filter(a => a.sex === "F").length} femmes</span></div></div></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><div class="hd"><h3>Alertes administratives & médicales</h3><span class="sub">${alerts.length} élément(s)</span><button class="btn" style="margin-left:auto" onclick="go('admin')">Tout voir</button></div><div class="bd" style="padding-top:4px"><div class="list">${alerts.slice(0, 7).map(({ a, x }) => `<div class="it" style="cursor:pointer" onclick="go('athlete',{id:'${a.id}',tab:'admin'})">${avatar(a)}<div class="g"><b>${esc(fullName(a))}</b><small>${esc(x.label)} · ${x.date ? (daysTo(x.date) < 0 ? "expiré le " + fmt(x.date) : "expire le " + fmt(x.date)) : "non fourni"}</small></div><span class="b ${x.s}">${stLabel[x.s]}</span></div>`).join("")}</div></div></div>
+    <div class="card"><div class="hd"><h3>Dernières fiches de liaison</h3>${canEdit() ? `<button class="btn pri" style="margin-left:auto" onclick="openLiaison()">${ICONS.plus} Nouvelle fiche</button>` : ""}</div><div class="bd" style="padding-top:4px"><div class="list">${recent.map(c => { const a = ATH.find(x => x.id === c.athlete); return `<div class="it" style="cursor:pointer" onclick="viewLiaison('${c.id}')">${avatar(a)}<div class="g"><b>${esc(fullName(a))} · ${esc(c.motif)}</b><small>${fmt(c.date)} · ${esc(c.zone)} · par ${esc(staffById(c.by).name)}</small></div>${sevBadge(c.severity)}</div>`; }).join("")}</div></div></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><div class="hd"><h3>Top performances</h3><span class="sub">score composite</span></div><div class="bd" style="padding-top:4px"><div class="list">${top.map((a, i) => `<div class="it" style="cursor:pointer" onclick="go('athlete',{id:'${a.id}'})"><b style="width:18px;color:var(--muted)">${i + 1}</b>${avatar(a)}<div class="g"><b>${esc(fullName(a))}</b><small>${a.sport} · ${esc(a.cat)} · ${recStr(a)}</small></div><div class="perf" style="width:140px"><div class="bar"><i style="width:${perfScore(a)}%"></i></div><b>${perfScore(a)}</b></div></div>`).join("")}</div></div></div>
+    <div class="card"><div class="hd"><h3>Athlètes par académie</h3></div><div class="bd">${hbars(byAc, Math.max(...byAc.map(x => x[1])))}<div class="note" style="margin-top:16px">Gashora · Kigali (Rwanda), Yaoundé (Cameroun), Abidjan (Côte d’Ivoire). Cliquez une académie dans le menu pour filtrer.</div></div></div>
+  </div>`;
+}
+const sevBadge = (s) => `<span class="b ${s === "Élevée" ? "bad" : s === "Modérée" ? "warn" : "ok"}">${s}</span>`;
+
+/* ================= ATHLETES LIST ================= */
+const F = { q: "", sport: "", type: "", academy: "", nat: "", sex: "", age: "", fit: "", sort: "name", dir: 1 };
+function viewAthletes() {
+  setTitle("Athlètes", "Base de données · " + ATH.length + " athlètes");
+  const opts = (arr, cur, lab) => `<option value="">${lab}</option>` + arr.map(([v, l]) => `<option value="${esc(v)}" ${cur === v ? "selected" : ""}>${esc(l)}</option>`).join("");
+  $("#view").innerHTML = `<div class="card">
+    <div class="toolbar">
+      <input class="q" id="fq" placeholder="Nom, ID, licence…" value="${esc(F.q)}">
+      <select id="fsport">${opts(Object.keys(SPORTS).map(s => [s, s + (SPORTS[s].main ? "" : " (secondaire)")]), F.sport, "Tous les sports")}</select>
+      <select id="facad">${opts(ACADEMIES.map(a => [a, a]), F.academy, "Toutes les académies")}</select>
+      <select id="fnat">${opts(Object.entries(NAT).filter(([k]) => k !== "CH").map(([k, v]) => [k, v.f + " " + v.n]), F.nat, "Toutes nationalités")}</select>
+      <select id="fsex">${opts([["M", "Hommes"], ["F", "Femmes"]], F.sex, "H / F")}</select>
+      <select id="fage">${opts([["minor", "Mineurs"], ["adult", "Majeurs"]], F.age, "Tous âges")}</select>
+      <select id="ffit">${opts([["fit", "Aptes"], ["unfit", "Inaptes"]], F.fit, "Aptitude")}</select>
+      <div class="chips" style="margin-left:auto">${["", "Pro", "Amateur", "Client"].map(t => `<span class="chip ${F.type === t ? "on" : ""}" data-t="${t}">${t || "Tous"}</span>`).join("")}</div>
+    </div>
+    <div style="overflow-x:auto"><table><thead><tr id="thr"></tr></thead><tbody id="tb"></tbody></table></div>
+    <div class="tfoot" id="tf"></div></div>`;
+  const bind = (id, key) => $(id).addEventListener("input", e => { F[key] = e.target.value; fillAthletes(); });
+  bind("#fq", "q"); bind("#fsport", "sport"); bind("#facad", "academy"); bind("#fnat", "nat"); bind("#fsex", "sex"); bind("#fage", "age"); bind("#ffit", "fit");
+  document.querySelectorAll(".chip").forEach(c => c.onclick = () => { F.type = c.dataset.t; document.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === c)); fillAthletes(); });
+  fillAthletes();
+}
+const COLS = [["name", "Athlète"], ["age", "Âge"], ["sport", "Sport"], ["type", "Type"], ["cat", "Catégorie"], ["academy", "Académie"], ["coach", "Coach"], ["record", "Bilan"], ["fit", "Aptitude"], ["admin", "Admin."], ["train", "Entraîn."], ["perf", "Performance"]];
+function fillAthletes() {
+  $("#thr").innerHTML = COLS.map(([k, l]) => `<th class="s ${F.sort === k ? "act" : ""} ${k === "coach" || k === "cat" ? "hmd" : ""}" data-k="${k}">${l}<span class="ar">${F.sort === k ? (F.dir > 0 ? "▲" : "▼") : "↕"}</span></th>`).join("");
+  document.querySelectorAll("#thr th").forEach(th => th.onclick = () => { const k = th.dataset.k; if (F.sort === k) F.dir *= -1; else { F.sort = k; F.dir = k === "perf" ? -1 : 1; } fillAthletes(); });
+  const q = F.q.trim().toLowerCase();
+  let rows = ATH.filter(a => (!q || (fullName(a) + " " + a.id + " " + a.license + " " + (a.nick || "")).toLowerCase().includes(q)) && (!F.sport || a.sport === F.sport) && (!F.type || a.type === F.type) && (!F.academy || a.academy === F.academy) && (!F.nat || a.nat === F.nat) && (!F.sex || a.sex === F.sex) && (!F.age || (F.age === "minor" ? a.minor : !a.minor)) && (!F.fit || (F.fit === "fit" ? fitness(a).fit : !fitness(a).fit)));
+  const key = { name: a => a.last.toLowerCase(), age: a => a.age, sport: a => a.sport, type: a => ["Pro", "Amateur", "Client"].indexOf(a.type), cat: a => a.cat, academy: a => a.academy, coach: a => staffById(a.coach).name, record: a => a.rec.w - a.rec.l, fit: a => fitness(a).fit ? 0 : 1, admin: a => ({ ok: 0, warn: 1, bad: 2 })[adminStatus(a)], perf: a => perfScore(a), train: a => a.train.mode === "pro" ? 1000 + a.train.avg : a.train.rate }[F.sort];
+  rows.sort((x, y) => { const p = key(x), r = key(y); return (p > r ? 1 : p < r ? -1 : 0) * F.dir; });
+  $("#tb").innerHTML = rows.map(a => { const f = fitness(a), ad = adminStatus(a), p = perfScore(a); return `<tr onclick="go('athlete',{id:'${a.id}'})">
+    <td><div class="nm">${avatar(a)}<div><b>${esc(fullName(a))}</b><small>${NAT[a.nat].f} ${a.id}${a.minor ? " · mineur" : ""}${a.real ? " · profil réel" : ""}</small></div></div></td>
+    <td>${a.age}</td><td>${a.sport}</td><td>${typeBadge(a.type)}</td><td class="hmd" style="white-space:nowrap">${esc(a.cat)}</td><td>${a.academy}</td><td class="hmd" style="white-space:nowrap">${esc(staffById(a.coach).name)}</td>
+    <td style="font-weight:600;white-space:nowrap">${a.fights.length || a.rec.w || a.real ? recStr(a) : '<span style="color:var(--muted)">—</span>'}</td><td>${fitBadge(f)}</td>
+    <td><span class="dot ${ad}" title="${stLabel[ad]}"></span></td><td>${trainCell(a)}</td><td><div class="perf"><div class="bar"><i style="width:${p}%"></i></div><b>${p}</b></div></td></tr>`; }).join("") || `<tr><td colspan="12" class="empty">Aucun athlète ne correspond aux filtres.</td></tr>`;
+  $("#tf").innerHTML = `<span>${rows.length} athlète(s) affiché(s)</span><span><span class="dot ok"></span> à jour &nbsp; <span class="dot warn"></span> expire bientôt &nbsp; <span class="dot bad"></span> manquant/expiré</span>`;
+}
+
+/* ================= ATHLETE PROFILE ================= */
+function viewAthlete(id) {
+  const a = ATH.find(x => x.id === id); if (!a) return go("athletes");
+  const f = fitness(a), coach = staffById(a.coach), S = SPORTS[a.sport];
+  setTitle(fullName(a), `${a.type} · ${a.sport} · ${a.academy}`);
+  const tab = ROUTE.tab || "overview";
+  const tabs = [["overview", "Aperçu"], ["perf", "Performance"], ["train", a.train.mode === "pro" ? "Entraînement" : "Présence"], ...(a.fights.length || a.type !== "Client" ? [["fights", a.sport === "Judo" ? "Combats (shiai)" : "Combats"]] : []), ["health", "Santé"], ["admin", "Administratif"], ["consults", "Fiches de liaison"], ...(a.type === "Pro" ? [["videos", "Vidéos"]] : [])];
+  const n = a.rec.w + a.rec.l + (a.rec.d || 0);
+  const ratio = n ? Math.round(a.rec.w / n * 100) : null;
+  const recordBig = a.type === "Client" ? `<div class="big">${perfScore(a)}</div><small>score forme</small>` : `<div class="big">${recStr(a)}</div><small>${S.draws ? "V-D-N" : "V-D"}${S.ko && a.rec.ko ? " · " + a.rec.ko + " KO" : ""}${a.sport === "Judo" && a.rec.ippon ? " · " + a.rec.ippon + " ippon" : ""}${a.sport === "MMA" && a.rec.sub ? " · " + a.rec.sub + " soum." : ""}${ratio != null ? " · " + ratio + "% de victoires" : ""}</small>`;
+  $("#view").innerHTML = `<div style="display:flex;justify-content:space-between;align-items:flex-start"><div class="back" onclick="go('athletes')">← Retour à la liste</div>${canEdit() ? `<button class="btn pri" style="margin-bottom:12px" onclick="openEdit('${a.id}')">Modifier</button>` : ""}</div>
+  <div class="phead"><div class="wm">${ICON_WM}</div>${avatar(a, "lg")}<div style="z-index:1">
+    <div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#B9D7F1;font-weight:700">${a.id} · ${esc(a.license)}</div>
+    <h2>${esc(fullName(a))}${a.nick && a.nick !== a.first ? ` <span style="font-weight:500;color:#B9D7F1;font-size:18px">« ${esc(a.nick)} »</span>` : ""}</h2>
+    <div class="meta">${typeBadge(a.type)}<span class="b">${a.sport}</span><span class="b">${esc(a.cat)}</span><span class="b">${NAT[a.nat].f} ${NAT[a.nat].n}</span><span class="b">${a.age} ans</span>${f.fit ? '<span class="b" style="background:#16A34A">Apte à la compétition</span>' : '<span class="b" style="background:#DC2626">Inapte à la compétition</span>'}</div>
+  </div><div class="rec">${recordBig}</div></div>
+  ${a.verify ? `<div class="note warn" style="margin-top:12px"><b>Profil réel :</b> ${esc(a.rec.note || "")}. Les informations sportives publiques sont indicatives ; toutes les données de santé, administratives et de tests sont fictives (démo).</div>` : ""}
+  ${!f.fit ? `<div class="note warn" style="margin-top:12px;background:var(--bad-l);color:#991B1B"><b>Motif(s) d’inaptitude :</b> ${f.reasons.map(esc).join(" · ")}</div>` : ""}
+  <div class="tabs">${tabs.map(([k, l]) => `<button class="${tab === k ? "on" : ""}" onclick="go('athlete',{id:'${a.id}',tab:'${k}'})">${l}</button>`).join("")}</div>
+  <div id="tabc"></div>`;
+  const T = $("#tabc");
+  if (tab === "overview") T.innerHTML = tabOverview(a, coach, ratio);
+  if (tab === "perf") T.innerHTML = tabPerf(a);
+  if (tab === "train") T.innerHTML = tabTrain(a);
+  if (tab === "fights") T.innerHTML = tabFights(a);
+  if (tab === "health") T.innerHTML = tabHealth(a);
+  if (tab === "admin") T.innerHTML = tabAdmin(a);
+  if (tab === "consults") T.innerHTML = tabConsults(a);
+  if (tab === "videos") T.innerHTML = tabVideos(a);
+}
+function tabOverview(a, coach, ratio) {
+  const dob = fmt(a.dob) + (a.dobEst ? " (à vérifier)" : "");
+  const rk = a.ranks; const showRanks = !a.minor && a.type !== "Client";
+  return `<div class="grid" style="grid-template-columns:2fr 1fr">
+  <div class="card"><div class="hd"><h3>Identité & profil sportif</h3></div><div class="kv">
+    <div><span>Nom</span><b>${esc(a.last)}</b></div><div><span>Prénom</span><b>${esc(a.first)}</b></div><div><span>Date de naissance</span><b>${dob}</b></div><div><span>Âge</span><b>${a.age} ans${a.minor ? " · mineur" : ""}</b></div>
+    <div><span>Sexe</span><b>${a.sex === "F" ? "Femme" : "Homme"}</b></div><div><span>Nationalité sportive</span><b>${NAT[a.nat].f} ${NAT[a.nat].n}</b></div><div><span>Sport</span><b>${a.sport}${SPORTS[a.sport].main ? "" : " (secondaire)"}</b></div><div><span>Catégorie</span><b>${esc(a.cat)}</b></div>
+    <div><span>Garde / latéralité</span><b>${esc(a.stance)}</b></div><div><span>Taille</span><b>${a.height} cm</b></div><div><span>Poids</span><b>${a.weight} kg</b></div><div><span>Allonge</span><b>${a.reach ? a.reach + " cm" : "—"}</b></div>
+    <div><span>Académie</span><b>${a.academy}</b></div><div><span>Coach</span><b><a href="#" onclick="go('person',{id:'${coach.id}'});return false">${esc(coach.name)}</a></b></div><div><span>Type</span><b>${a.type}</b></div><div><span>Licence</span><b>${esc(a.license)}</b></div><div style="grid-column:span 2"><span>Téléphone${a.contact.viaParent ? " (ligne parentale)" : ""}</span><b><a href="tel:${a.contact.phone.replace(/ /g, "")}">${esc(a.contact.phone)}</a></b></div><div style="grid-column:span 2"><span>E-mail${a.contact.viaParent ? " (parent)" : ""}</span><b><a href="mailto:${a.contact.email}">${esc(a.contact.email)}</a></b></div><div style="grid-column:span 4;display:flex;align-items:center;gap:14px;background:#FEF2F2;flex-wrap:wrap"><span style="margin:0;color:#991B1B">☎ Urgence</span><b>${esc(a.sos.name)}</b><span class="b bad">${esc(a.sos.rel)}</span><small style="color:var(--muted)">${esc(a.sos.group)}</small><a href="tel:${a.sos.phone.replace(/ /g, "")}" style="margin-left:auto;font-weight:700;font-size:15px;color:#991B1B">${esc(a.sos.phone)}</a></div>${a.manager ? `<div style="grid-column:span 4;display:flex;align-items:center;gap:12px;background:var(--blue-l)"><span style="margin:0">Manager</span>${avatar(staffById(a.manager))}<b><a href="#" onclick="go('person',{id:'${a.manager}'});return false">${esc(staffById(a.manager).name)}</a></b><small style="color:var(--muted)">${esc(staffById(a.manager).title)}</small></div>` : ""}
+  </div></div>
+  <div class="card"><div class="hd"><h3>Synthèse</h3></div><div class="bd" style="display:flex;justify-content:space-around;flex-wrap:wrap;gap:8px">${gauge(perfScore(a), "Performance")}${a.health.filled ? gauge(a.health.recovery, "Récupération") : ""}</div>
+    <div class="bd" style="padding-top:0">${ratio != null ? `<div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--muted)">Ratio de victoires</span><b>${ratio}%</b></div><div class="bar" style="margin:6px 0 12px"><i style="width:${ratio}%"></i></div>` : ""}
+    ${a.titles?.length ? `<div style="font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">Titres & distinctions</div>${a.titles.map(t => `<div style="font-size:13px;padding:3px 0">🏆 ${esc(t)}</div>`).join("")}` : ""}</div></div>
+  </div>
+  ${showRanks ? `<div class="card" style="margin-top:16px"><div class="hd"><h3>Classements</h3><span class="sub">si classé</span></div><div class="bd"><div class="rank">
+    <div><span>National</span><b>${rk.nat ? "#" + rk.nat : "—"}</b></div><div><span>Régional</span><b>${rk.reg ? "#" + rk.reg : "—"}</b></div><div><span>Continental</span><b>${rk.cont ? "#" + rk.cont : "—"}</b></div><div><span>Mondial</span><b>${rk.world ? "#" + rk.world : "—"}</b></div></div></div></div>` : ""}
+  ${a.minor ? `<div class="note minor-note">Fiche <b>mineur</b> simplifiée : pas de classements ni de vidéos, autorisation parentale obligatoire, données de santé limitées au suivi essentiel.</div>` : ""}`;
+}
+function tabTrain(a) {
+  const T = a.train, coach = staffById(a.coach);
+  if (T.mode === "pro") return `<div class="grid g4">
+    <div class="card kpi hot"><span class="l">Volume moyen</span><span class="v">${T.avg} h</span><span class="s">par semaine (8 dernières semaines)</span></div>
+    <div class="card kpi"><span class="l">Jours d’entraînement</span><span class="v">${T.days}<small style="font-size:15px;color:var(--muted)"> / sem</small></span><span class="s">minimum pro : 4 jours</span></div>
+    <div class="card kpi"><span class="l">Séances</span><span class="v">${T.sessions}<small style="font-size:15px;color:var(--muted)"> / sem</small></span><span class="s">dont ${T.doubles} jour(s) en double séance</span></div>
+    <div class="card kpi"><span class="l">Charge planifiée</span><span class="v">${T.hours} h</span><span class="s">plan hebdomadaire du coach</span></div></div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><div class="hd"><h3>Heures d’entraînement par semaine</h3><span class="sub">8 dernières semaines</span></div><div class="bd">${vbars(T.hist, { fmt: v => v + "h", line: T.hours, lineLabel: "plan " + T.hours + " h", max: T.hours * 1.15 })}</div></div>
+    <div class="card"><div class="hd"><h3>Semaine type</h3><span class="sub">fixée par ${esc(coach.name)}</span></div><div class="bd"><table><thead><tr><th></th>${DAYS.map(d => `<th style="text-align:center">${d}</th>`).join("")}</tr></thead><tbody>
+      ${["Matin", "Après-midi"].map((l, k) => `<tr style="cursor:default"><td style="color:var(--muted);font-weight:600">${l}</td>${T.plan.map(p => { const on = k === 0 ? p[0] : p[1]; return `<td style="text-align:center">${on ? `<span class="b ${k ? "navy" : "blue"}">${k ? "Séance 2" : "Séance"}</span>` : '<span style="color:#CBD5E1">—</span>'}</td>`; }).join("")}</tr>`).join("")}
+    </tbody></table><div class="note" style="margin-top:14px">Athlète pro : minimum 4 séances par semaine, avec des jours en double séance (matin et après-midi). Le suivi se fait en <b>heures par semaine</b>.</div></div></div></div>`;
+  const tgt = T.target;
+  return `<div class="grid g4">
+    <div class="card kpi"><span class="l">Fréquence fixée par le coach</span><span class="v">${T.freq}<small style="font-size:15px;color:var(--muted)"> × / sem</small></span><span class="s">par ${esc(coach.name)}</span></div>
+    <div class="card kpi"><span class="l">Séances suivies</span><span class="v">${T.done}<small style="font-size:15px;color:var(--muted)"> / ${T.due}</small></span><span class="s">8 dernières semaines</span></div>
+    <div class="card kpi ${tgt ? "" : "hot"}" style="${tgt ? `border-color:${T.ok ? "#16A34A" : "#DC2626"}` : ""}"><span class="l">Taux de présence</span><span class="v" style="${tgt ? `color:${T.ok ? "var(--ok)" : "var(--bad)"}` : ""}">${T.rate} %</span><span class="s">${tgt ? (T.ok ? "objectif de 70 % atteint" : "sous l’objectif de 70 %") : "indicatif (client)"}</span></div>
+    <div class="card kpi"><span class="l">Source</span><span class="v" style="font-size:18px;padding-top:6px">App présences</span><span class="s">synchronisée le ${fmt(T.sync)}</span></div></div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><div class="hd"><h3>Présences par semaine</h3><span class="sub">séances suivies / ${T.freq} prévue(s)</span></div><div class="bd">${vbars(T.hist, { max: T.freq, line: T.freq, lineLabel: "prévu " + T.freq, fmt: v => v + "/" + T.freq, color: v => v >= T.freq * 0.7 ? "#0A6EBD" : v === 0 ? "#DC2626" : "#D97706" })}</div></div>
+    <div class="card"><div class="hd"><h3>Règle de présence</h3></div><div class="bd">
+      <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--muted)">Taux de présence</span><b>${T.rate} %</b></div>
+      <div class="bar" style="height:12px;margin:8px 0 4px;position:relative"><i style="width:${Math.min(T.rate, 100)}%;background:${tgt ? (T.ok ? "#16A34A" : "#DC2626") : "#0A6EBD"}"></i>${tgt ? '<span style="position:absolute;left:70%;top:-4px;bottom:-4px;width:2px;background:#0B1F33"></span>' : ""}</div>
+      ${tgt ? '<div style="font-size:11.5px;color:var(--muted);text-align:right;margin-right:28%">seuil 70 %</div>' : ""}
+      <div class="note ${tgt && !T.ok ? "warn" : ""}" style="margin-top:14px">${tgt ? `Athlète <b>amateur</b> : la présence doit atteindre <b>70 %</b> de la fréquence fixée par le coach (${T.freq} séance(s) par semaine, soit au moins ${Math.ceil(T.due * 0.7)} séances sur 8 semaines).${T.ok ? "" : ` Il manque ${Math.ceil(T.due * 0.7) - T.done} séance(s) pour atteindre l’objectif.`}` : "Athlète <b>client</b> : le taux de présence est suivi à titre indicatif, sans objectif minimum."}</div>
+      <div style="margin-top:12px;font-size:12.5px;color:var(--muted)">Les présences sont pointées par le coach dans l’application de gestion des présences et synchronisées automatiquement.</div></div></div></div>`;
+}
+function tabPerf(a) {
+  const labels = Object.keys(a.tests), vals = Object.values(a.tests);
+  const peers = ATH.filter(x => x.sport === a.sport && x.type === a.type && x.id !== a.id);
+  const cmp = labels.map(l => Math.round(avg(peers.map(p => p.tests[l]))));
+  return `<div class="grid g2">
+  <div class="card"><div class="hd"><h3>Profil physique</h3><span class="sub">bleu : athlète · gris pointillé : moyenne ${a.type.toLowerCase()}s ${a.sport}</span></div><div class="bd">${radar(labels, vals, 300, peers.length ? cmp : null)}</div></div>
+  <div class="card"><div class="hd"><h3>Tests physiques</h3><span class="sub">score sur 100 · dernier test le ${fmt(addDays(TODAY, -12))}</span></div><div class="bd">${hbars(labels.map((l, i) => [l, vals[i], vals[i] >= 70 ? "#16A34A" : vals[i] >= 45 ? "#0A6EBD" : "#D97706"]), 100)}</div></div>
+  <div class="card"><div class="hd"><h3>Exercices spécifiques · ${a.sport}</h3></div><div class="bd">${hbars(a.specific.map(x => [x.ex, x.v]), 100)}</div></div>
+  <div class="card"><div class="hd"><h3>Évolution du score physique</h3><span class="sub">6 derniers mois</span></div><div class="bd">${line(a.history)}</div></div></div>`;
+}
+function tabFights(a) {
+  if (!a.fights.length) return `<div class="card"><div class="empty">${a.rec.note ? esc(a.rec.note) : "Aucun combat enregistré."}</div></div>`;
+  const J = a.sport === "Judo";
+  const S = SPORTS[a.sport];
+  const by = (res) => { const m = {}; a.fights.filter(f => f.res === res).forEach(f => m[f.method] = (m[f.method] || 0) + 1); return Object.entries(m); };
+  return `<div class="grid" style="grid-template-columns:1fr 2fr">
+   <div class="card"><div class="hd"><h3>Bilan</h3></div><div class="bd">
+     <div class="rank" style="grid-template-columns:repeat(${S.draws ? 3 : 2},1fr)"><div style="background:var(--ok-l)"><span style="color:#166534">Victoires</span><b>${a.rec.w}</b></div><div style="background:var(--bad-l)"><span style="color:#991B1B">Défaites</span><b>${a.rec.l}</b></div>${S.draws ? `<div style="background:var(--grey-l)"><span style="color:#475569">Nuls</span><b>${a.rec.d || 0}</b></div>` : ""}</div>
+     <div style="margin-top:16px;font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em">Victoires par</div>${by("V").map(([m, c]) => `<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:13px"><span>${esc(m)}</span><b>${c}</b></div>`).join("") || "<small>—</small>"}
+     <div style="margin-top:12px;font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em">Défaites par</div>${by("D").map(([m, c]) => `<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:13px"><span>${esc(m)}</span><b>${c}</b></div>`).join("") || "<small>—</small>"}
+     ${J ? `<div class="note" style="margin-top:14px">Judo : pas de match nul ni de KO. Décision par ippon, waza-ari, pénalités (shido) ou golden score.</div>` : ""}
+   </div></div>
+   <div class="card"><div class="hd"><h3>Historique des combats</h3><span class="sub">${a.fights.length} combat(s)</span></div><div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Adversaire</th><th>Résultat</th><th>Méthode</th><th>${J ? "Score / shido" : "Rounds"}</th><th>Événement</th></tr></thead><tbody>
+   ${a.fights.map(f => `<tr style="cursor:default"><td style="white-space:nowrap">${fmt(f.date)}</td><td>${esc(f.opp)}</td><td><span class="b ${f.res === "V" ? "ok" : f.res === "D" ? "bad" : "grey"}">${f.res === "V" ? "Victoire" : f.res === "D" ? "Défaite" : "Nul"}</span></td><td>${esc(f.method)}</td><td>${J ? esc((f.score || "—") + " · " + (f.shido ?? 0) + " shido") : esc(f.rounds)}</td><td>${esc(f.event)}${f.title ? " 🏆" : ""}</td></tr>`).join("")}
+   </tbody></table></div></div></div>`;
+}
+function tabHealth(a) {
+  const h = a.health;
+  if (!h.filled) return `<div class="card"><div class="bd"><div class="note">Évaluation santé <b>optionnelle</b> pour les athlètes clients — non renseignée pour ${esc(fullName(a))}.</div><div style="margin-top:14px">${canEdit() ? `<button class="btn pri" onclick="openLiaison('${a.id}')">${ICONS.plus} Créer une fiche de liaison</button>` : ""}</div></div></div>`;
+  const inj = h.injury;
+  const detail = !a.minor;
+  return `<div class="grid" style="grid-template-columns:1fr 2fr">
+  <div class="card"><div class="hd"><h3>Indices</h3></div><div class="bd" style="display:flex;flex-direction:column;align-items:center;gap:12px">${gauge(h.injuryIndex, "Indice blessure", "low")}${gauge(h.recovery, "État de récupération")}
+    <div class="legend" style="justify-content:center"><span><i style="background:#16A34A"></i>bon</span><span><i style="background:#D97706"></i>vigilance</span><span><i style="background:#DC2626"></i>alerte</span></div></div></div>
+  <div class="grid" style="gap:16px">
+    <div class="card"><div class="hd"><h3>Évaluation santé</h3><span class="sub">${a.type === "Client" ? "optionnelle (client)" : "obligatoire"}</span></div><div class="kv">
+      <div><span>Taille</span><b>${a.height} cm</b></div><div><span>Poids</span><b>${a.weight} kg</b></div><div><span>IMC</span><b>${h.bmi}</b></div><div><span>Catégorie de poids</span><b>${esc(a.cat)}</b></div>
+      <div><span>Groupe sanguin</span><b>${h.blood}</b></div><div><span>FC repos</span><b>${h.hr} bpm</b></div><div><span>Tension artérielle</span><b>${h.bp} mmHg</b></div><div><span>Glycémie à jeun</span><b>${h.glyc} g/L</b></div>
+      ${detail ? `<div><span>Bandelette urinaire</span><b>${esc(h.urine)}</b></div><div><span>VO₂max estimée</span><b>${h.vo2 ? h.vo2 + " ml/kg/min" : "—"}</b></div><div><span>Masse grasse</span><b>${h.fat} %</b></div><div><span>Sommeil moyen</span><b>${h.sleep} h</b></div>` : ""}
+      <div><span>Allergies</span><b>${esc(h.allergies)}</b></div><div style="grid-column:span 3"><span>Nutrition</span><b>${esc(h.nutrition)}</b></div>
+    </div></div>
+    <div class="card"><div class="hd"><h3>Blessure en cours</h3></div><div class="bd">${inj ? `<div style="display:flex;gap:14px;align-items:center"><span class="b ${inj.concussion ? "bad" : "warn"}" style="font-size:13px;padding:5px 12px">${esc(inj.zone)}</span><div><b>${esc(inj.type)}</b><div style="color:var(--muted);font-size:12.5px">Depuis le ${fmt(addDays(TODAY, inj.since))} (${-inj.since} jours)</div></div></div>${inj.concussion ? `<div class="note warn" style="margin-top:12px">Protocole commotion : repos complet puis reprise graduée sur 6 étapes. Aucun contact avant validation par le médecin du sport.</div>` : ""}` : `<div style="display:flex;gap:10px;align-items:center"><span class="b ok">Aucune blessure</span><span style="color:var(--muted);font-size:13px">Dernier bilan sans restriction.</span></div>`}</div></div>
+  </div></div>`;
+}
+function tabAdmin(a) {
+  const n = a.admin.length, ok = a.admin.filter(x => x.s === "ok").length;
+  return `<div class="card"><div class="hd"><h3>Dossier administratif & médical réglementaire</h3><span class="sub">${ok}/${n} élément(s) à jour</span><div style="margin-left:auto;width:180px" class="bar"><i style="width:${ok / n * 100}%;background:${ok === n ? "#16A34A" : "#0A6EBD"}"></i></div></div>
+  <table><thead><tr><th>Document</th><th>Statut</th><th>Validité / échéance</th><th>Commentaire</th></tr></thead><tbody>
+  ${a.admin.map(x => `<tr style="cursor:default"><td><b style="font-weight:600">${esc(x.label)}</b></td><td><span class="b ${x.s}">${x.k === "contract" ? (x.s === "bad" ? "Expiré" : "En cours") : stLabel[x.s]}</span></td><td>${x.date ? fmt(x.date) + (daysTo(x.date) < 0 ? ` <small style="color:var(--bad)">(expiré il y a ${-daysTo(x.date)} j)</small>` : ` <small style="color:var(--muted)">(dans ${daysTo(x.date)} j)</small>`) : x.noDate ? "—" : '<span style="color:var(--bad)">Non fourni</span>'}</td><td style="color:var(--muted);font-size:12.5px">${x.k === "parent" ? "Obligatoire pour les mineurs" : x.k === "mri" ? "Requis pour les pros en sports de frappe" : x.k === "cert" ? "Conditionne l’aptitude à la compétition" : x.k === "contract" ? `Signé le ${fmt(x.start)} · ${x.s === "bad" ? "<b style=\"color:var(--bad)\">expiré — à renouveler</b>" : "<b style=\"color:var(--ok)\">en cours</b>"}` : x.k === "fee" ? "Uniquement pour les athlètes clients (pros et amateurs non concernés)" : ""}</td></tr>`).join("")}
+  </tbody></table></div>`;
+}
+function tabConsults(a) {
+  const list = CONSULTS.filter(c => c.athlete === a.id).sort((p, q) => new Date(q.date) - new Date(p.date));
+  return `<div class="card"><div class="hd"><h3>Fiches de liaison médicale</h3><span class="sub">${list.length} fiche(s)</span>${canEdit() ? `<button class="btn pri" style="margin-left:auto" onclick="openLiaison('${a.id}')">${ICONS.plus} Nouvelle fiche</button>` : ""}</div>
+  ${list.length ? `<table><thead><tr><th>N°</th><th>Date</th><th>Motif</th><th>Localisation</th><th>Douleur</th><th>Gravité</th><th>Arrêt</th><th>Retour au sport</th><th>Par</th></tr></thead><tbody>${list.map(c => `<tr onclick="viewLiaison('${c.id}')"><td>${c.id}</td><td>${fmt(c.date)}</td><td>${esc(c.motif)}</td><td>${esc(c.zone)}</td><td><b>${c.pain}</b>/10</td><td>${sevBadge(c.severity)}</td><td>${c.rest ? "Oui" : "Non"}</td><td>${c.rts ? fmt(c.rts) : "—"}</td><td>${esc(staffById(c.by).name)}</td></tr>`).join("")}</tbody></table>` : `<div class="empty">Aucune fiche de liaison pour cet athlète.</div>`}</div>`;
+}
+function tabVideos(a) {
+  return `<div class="grid g3">${a.videos.map(v => `<div class="card" style="overflow:hidden"><div class="vid"><div class="pl"><i><svg viewBox="0 0 24 24" width="22" height="22" fill="#fff"><path d="M8 5v14l11-7z"/></svg></i></div><small>${v.dur}</small></div><div class="bd"><b style="font-weight:600">${esc(v.t)}</b><div style="color:var(--muted);font-size:12.5px">${fmt(v.d)}</div></div></div>`).join("")}</div>
+  <div class="note" style="margin-top:14px">Les vidéos d’entraînement et de combat sont réservées aux fiches <b>pros</b>. Dans la version finale, elles seront hébergées sur un espace sécurisé.</div>`;
+}
+
+/* ================= STAFF ================= */
+function viewStaff() {
+  setTitle("Coachs & staff médical", STAFF.filter(s => s.role !== "Manager").length + " membres");
+  const group = (role, title) => `<h3 style="font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:18px 0 10px">${title}</h3><div class="grid g3">${STAFF.filter(s => s.role === role).map(s => `<div class="card scard" onclick="go('person',{id:'${s.id}'})">${avatar(s, "md")}<div style="flex:1"><b>${esc(s.name)}</b><small>${esc(s.title)}</small><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><span class="b blue">${s.academy}</span>${role === "Coach" ? `<span class="b grey">${ATH.filter(a => a.coach === s.id).length} athlètes</span>` : `<span class="b grey">${CONSULTS.filter(c => c.by === s.id).length} fiches</span>`}</div></div></div>`).join("")}</div>`;
+  $("#view").innerHTML = group("Coach", "Coachs") + group("Docteur", "Médecins") + group("Infirmière", "Infirmières");
+}
+function viewPerson(id) {
+  const s = staffById(id); if (!s) return go("staff");
+  if (s.role === "Manager") return viewManager(s);
+  setTitle(s.name, s.role + " · " + s.academy);
+  const athletes = s.role === "Coach" ? ATH.filter(a => a.coach === s.id) : [];
+  const cons = CONSULTS.filter(c => c.by === s.id).sort((p, q) => new Date(q.date) - new Date(p.date));
+  $("#view").innerHTML = `<div class="back" onclick="go('staff')">← Retour au staff</div>
+  <div class="phead"><div class="wm">${ICON_WM}</div>${avatar(s, "lg")}<div style="z-index:1"><div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#B9D7F1;font-weight:700">${s.role}</div><h2>${esc(s.name)}</h2><div class="meta"><span class="b">${esc(s.title)}</span><span class="b">Académie de ${s.academy}</span>${s.sports ? s.sports.map(x => `<span class="b">${x}</span>`).join("") : ""}</div></div></div>
+  <div class="grid" style="grid-template-columns:1fr 2fr;margin-top:16px">
+   <div class="card"><div class="hd"><h3>Fiche</h3></div><div class="kv" style="grid-template-columns:1fr"><div><span>Fonction</span><b>${esc(s.title)}</b></div><div><span>Académie</span><b>${s.academy}</b></div><div><span>Téléphone</span><b>${esc(s.phone)}</b></div><div><span>E-mail</span><b>${esc(s.email)}</b></div><div><span>Présentation</span><b style="font-weight:400">${esc(s.bio)}</b></div></div></div>
+   <div class="card"><div class="hd"><h3>${s.role === "Coach" ? "Athlètes encadrés" : "Fiches de liaison réalisées"}</h3><span class="sub">${s.role === "Coach" ? athletes.length : cons.length}</span></div>
+   ${s.role === "Coach" ? `<div style="max-height:520px;overflow:auto"><table><thead><tr><th>Athlète</th><th>Sport</th><th>Type</th><th>Aptitude</th><th>Perf.</th></tr></thead><tbody>${athletes.sort((p, q) => perfScore(q) - perfScore(p)).map(a => `<tr onclick="go('athlete',{id:'${a.id}'})"><td><div class="nm">${avatar(a)}<div><b>${esc(fullName(a))}</b><small>${a.age} ans · ${a.academy}</small></div></div></td><td>${a.sport}</td><td>${typeBadge(a.type)}</td><td>${fitBadge(fitness(a))}</td><td><b>${perfScore(a)}</b></td></tr>`).join("")}</tbody></table></div>`
+      : `<div style="max-height:520px;overflow:auto"><table><thead><tr><th>Date</th><th>Athlète</th><th>Motif</th><th>Gravité</th></tr></thead><tbody>${cons.map(c => { const a = ATH.find(x => x.id === c.athlete); return `<tr onclick="viewLiaison('${c.id}')"><td>${fmt(c.date)}</td><td>${esc(fullName(a))}</td><td>${esc(c.motif)} · ${esc(c.zone)}</td><td>${sevBadge(c.severity)}</td></tr>`; }).join("") || '<tr><td colspan="4" class="empty">Aucune fiche.</td></tr>'}</tbody></table></div>`}
+   </div></div>`;
+}
+
+function viewManagers() {
+  setTitle("Managers", "Athlètes professionnels uniquement");
+  const M = STAFF.filter(s => s.role === "Manager");
+  $("#view").innerHTML = `<div class="note" style="margin-bottom:16px">Les managers sont affiliés <b>uniquement aux athlètes pros</b>.</div><div class="grid g2">${M.map(s => { const pros = ATH.filter(a => a.manager === s.id); const w = pros.reduce((x, a) => x + a.rec.w, 0), l = pros.reduce((x, a) => x + a.rec.l, 0);
+    return `<div class="card scard" style="padding:22px" onclick="go('person',{id:'${s.id}'})">${avatar(s, "md")}<div style="flex:1"><b style="font-size:16px">${esc(s.name)}</b><small>${esc(s.title)}</small><div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><span class="b navy">${pros.length} athlètes pros</span><span class="b blue">${s.scope}</span><span class="b ok">${pros.filter(a => fitness(a).fit).length} aptes</span><span class="b grey">${w} V · ${l} D cumulées</span></div></div></div>`; }).join("")}</div>`;
+}
+function viewManager(s) {
+  setTitle(s.name, "Manager · " + s.scope);
+  const pros = ATH.filter(a => a.manager === s.id).sort((p, q) => perfScore(q) - perfScore(p));
+  const fit = pros.filter(a => fitness(a).fit).length, w = pros.reduce((x, a) => x + a.rec.w, 0), l = pros.reduce((x, a) => x + a.rec.l, 0), d = pros.reduce((x, a) => x + (a.rec.d || 0), 0);
+  const adminIssues = pros.reduce((x, a) => x + a.admin.filter(i => i.s !== "ok").length, 0);
+  const last = pros.flatMap(a => a.fights.map(f => ({ a, f }))).sort((p, q) => new Date(q.f.date) - new Date(p.f.date)).slice(0, 8);
+  const sports = {}; pros.forEach(a => sports[a.sport] = (sports[a.sport] || 0) + 1);
+  $("#view").innerHTML = `<div class="back" onclick="go('managers')">← Retour aux managers</div>
+  <div class="phead"><div class="wm">${ICON_WM}</div>${avatar(s, "lg")}<div style="z-index:1"><div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#B9D7F1;font-weight:700">Manager</div><h2>${esc(s.name)}</h2><div class="meta"><span class="b">${esc(s.title)}</span><span class="b">Base : ${s.academy}</span>${Object.keys(sports).map(x => `<span class="b">${x}</span>`).join("")}</div></div><div class="rec"><div class="big">${pros.length}</div><small>athlètes pros managés</small></div></div>
+  <div class="grid g4" style="margin-top:16px">
+    <div class="card kpi"><span class="l">Aptes à la compétition</span><span class="v" style="color:var(--ok)">${fit}<small style="font-size:15px;color:var(--muted)"> / ${pros.length}</small></span><span class="s">${pros.length - fit} indisponible(s)</span></div>
+    <div class="card kpi"><span class="l">Bilan cumulé</span><span class="v">${w}-${l}${d ? "-" + d : ""}</span><span class="s">${w + l + d ? Math.round(w / (w + l + d) * 100) : 0}% de victoires</span></div>
+    <div class="card kpi"><span class="l">Classés au mondial</span><span class="v">${pros.filter(a => a.ranks.world).length}</span><span class="s">meilleur : ${pros.filter(a => a.ranks.world).map(a => "#" + a.ranks.world).sort((x, y) => +x.slice(1) - +y.slice(1))[0] || "—"}</span></div>
+    <div class="card kpi"><span class="l">Points admin. à régler</span><span class="v" style="color:${adminIssues ? "var(--warn)" : "var(--ok)"}">${adminIssues}</span><span class="s">licences, certificats, antidopage…</span></div>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr;margin-top:16px">
+   <div class="grid" style="gap:16px;align-content:start">
+    <div class="card"><div class="hd"><h3>Fiche manager</h3></div><div class="kv" style="grid-template-columns:1fr 1fr 1fr 2fr"><div><span>Périmètre</span><b>${esc(s.title)}</b></div><div><span>Téléphone</span><b><a href="tel:${s.phone.replace(/ /g, "")}">${esc(s.phone)}</a></b></div><div><span>E-mail</span><b>${esc(s.email)}</b></div><div><span>Présentation</span><b style="font-weight:400">${esc(s.bio)}</b></div></div></div>
+   </div>
+   <div class="card"><div class="hd"><h3>Écurie</h3><span class="sub">${pros.length} athlètes pros</span></div><div style="overflow-x:auto"><table><thead><tr><th>Athlète</th><th>Sport</th><th>Catégorie</th><th>Bilan</th><th>Mondial</th><th>Contrat</th><th>Aptitude</th><th>Admin.</th><th>Perf.</th></tr></thead><tbody>${pros.map(a => `<tr onclick="go('athlete',{id:'${a.id}'})"><td><div class="nm">${avatar(a)}<div><b>${esc(fullName(a))}</b><small>${NAT[a.nat].f} ${a.age} ans · ${a.academy}</small></div></div></td><td>${a.sport}</td><td style="white-space:nowrap">${esc(a.cat)}</td><td style="font-weight:600;white-space:nowrap">${recStr(a)}</td><td>${a.ranks.world ? "#" + a.ranks.world : "—"}</td><td style="white-space:nowrap">${daysTo(a.contract.end) < 0 ? `<span class="b bad">Expiré</span>` : `<span class="b ok" title="jusqu’au ${fmt(a.contract.end)}">→ ${new Date(a.contract.end).toLocaleDateString("fr-FR", { month: "2-digit", year: "numeric" })}</span>`}</td><td>${fitBadge(fitness(a))}</td><td><span class="dot ${adminStatus(a)}"></span></td><td><b>${perfScore(a)}</b></td></tr>`).join("")}</tbody></table></div></div>
+  </div>
+  <div style="margin-top:16px"><div class="card"><div class="hd"><h3>Derniers résultats</h3></div><div class="bd" style="padding-top:4px"><div class="list" style="display:grid;grid-template-columns:1fr 1fr;column-gap:28px">${last.map(({ a, f }) => `<div class="it" style="cursor:pointer" onclick="go('athlete',{id:'${a.id}',tab:'fights'})">${avatar(a)}<div class="g"><b>${esc(fullName(a))}</b><small>${fmt(f.date)} · vs ${esc(f.opp)}</small></div><span class="b ${f.res === "V" ? "ok" : f.res === "D" ? "bad" : "grey"}">${f.res === "V" ? "V" : f.res === "D" ? "D" : "N"} · ${esc(f.method)}</span></div>`).join("") || '<div class="empty">Aucun résultat.</div>'}</div></div></div></div>`;
+}
+
+/* ================= CONSULTATIONS ================= */
+const CF = { sev: "", q: "" };
+function viewConsults() {
+  setTitle("Fiches de liaison médicale", "Modèle APN");
+  $("#view").innerHTML = `<div class="card"><div class="toolbar"><input class="q" id="cq" placeholder="Athlète, zone, motif…" value="${esc(CF.q)}"><div class="chips">${["", "Faible", "Modérée", "Élevée"].map(s => `<span class="chip ${CF.sev === s ? "on" : ""}" data-s="${s}">${s || "Toutes gravités"}</span>`).join("")}</div>${canEdit() ? `<button class="btn pri" style="margin-left:auto" onclick="openLiaison()">${ICONS.plus} Nouvelle fiche de liaison</button>` : ""}</div><div style="overflow-x:auto"><table><thead><tr><th>N°</th><th>Date</th><th>Athlète</th><th>Motif</th><th>Localisation</th><th>Douleur</th><th>Gravité</th><th>Orientation</th><th>Retour au sport</th><th>Par</th></tr></thead><tbody id="ctb"></tbody></table></div></div>`;
+  $("#cq").oninput = e => { CF.q = e.target.value; fillConsults(); };
+  document.querySelectorAll(".chip").forEach(c => c.onclick = () => { CF.sev = c.dataset.s; document.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === c)); fillConsults(); });
+  fillConsults();
+}
+function fillConsults() {
+  const q = CF.q.toLowerCase();
+  const rows = CONSULTS.filter(c => { const a = ATH.find(x => x.id === c.athlete); return (!CF.sev || c.severity === CF.sev) && (!q || (fullName(a) + " " + c.zone + " " + c.motif + " " + c.desc).toLowerCase().includes(q)); }).sort((p, q) => new Date(q.date) - new Date(p.date));
+  $("#ctb").innerHTML = rows.map(c => { const a = ATH.find(x => x.id === c.athlete); return `<tr onclick="viewLiaison('${c.id}')"><td>${c.id}${c.user ? ' <span class="b blue">nouveau</span>' : ""}</td><td style="white-space:nowrap">${fmt(c.date)}</td><td><div class="nm">${avatar(a)}<div><b>${esc(fullName(a))}</b><small>${a.sport} · ${a.academy}</small></div></div></td><td>${esc(c.motif)}</td><td>${esc(c.zone)}</td><td><b>${c.pain}</b>/10</td><td>${sevBadge(c.severity)}</td><td>${esc(c.refer)}</td><td>${c.rts ? fmt(c.rts) : "—"}</td><td style="white-space:nowrap">${esc(staffById(c.by).name)}</td></tr>`; }).join("") || `<tr><td colspan="10" class="empty">Aucune fiche.</td></tr>`;
+}
+function painColor(i) { return i <= 3 ? "#DCFCE7" : i <= 6 ? "#FEF3C7" : "#FEE2E2"; }
+function viewLiaison(id) {
+  const c = CONSULTS.find(x => x.id === id); const a = ATH.find(x => x.id === c.athlete); const by = staffById(c.by);
+  const sec = (n, fr, en, body) => `<div class="fsec"><h4><i>${n}</i>${fr} <em>/ ${en}</em></h4><div class="fb">${body}</div></div>`;
+  const kv = (l, v) => `<div><div style="font-size:12px;color:var(--muted);font-weight:600">${l}</div><div style="font-weight:600">${v}</div></div>`;
+  $("#modal").innerHTML = `<div class="mh"><h3>Fiche de liaison médicale · ${c.id}</h3><span class="b grey" style="margin-left:10px">CONFIDENTIEL</span><button class="x" onclick="closeM()">×</button></div><div class="mb">
+   ${sec(1, "Informations du sportif", "Athlete information", kv("Nom", esc(fullName(a))) + kv("Date de naissance", fmt(a.dob)) + kv("Sexe", a.sex === "F" ? "Femme" : "Homme") + kv("Sport", a.sport) + kv("Nationalité", NAT[a.nat].n) + kv("N° de dossier", a.id) + kv("Téléphone / e-mail", esc(a.contact.phone) + "<br>" + esc(a.contact.email)) + kv("Contact d’urgence", esc(a.sos.name) + " (" + esc(a.sos.rel) + ")") + kv("Téléphone d’urgence", `<a href="tel:${a.sos.phone.replace(/ /g, "")}">${esc(a.sos.phone)}</a>`))}
+   ${sec(2, "Motif de la consultation", "Reason for referral", kv("Motif", esc(c.motif)) + kv("Date", fmt(c.date)))}
+   ${sec(3, "Description du problème", "Problem description", kv("Localisation", esc(c.zone)) + kv("Circonstances", esc(c.circ)) + kv("Description", esc(c.desc)) + `<div><div style="font-size:12px;color:var(--muted);font-weight:600">Intensité de la douleur</div><div style="display:flex;gap:3px;margin-top:4px">${Array.from({ length: 11 }, (_, i) => `<span style="width:22px;height:22px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;background:${painColor(i)};${i === c.pain ? "outline:2px solid #0B1F33" : "opacity:.55"}">${i}</span>`).join("")}</div></div>`)}
+   ${sec(4, "Antécédents médicaux", "Medical history", kv("Allergies", esc(a.health.filled ? a.health.allergies : "Non renseigné")) + kv("Blessures antérieures", CONSULTS.filter(x => x.athlete === a.id && x.id !== c.id).map(x => esc(x.zone)).join(", ") || "Aucune"))}
+   ${sec(5, "Prise en charge actuelle", "Current management", kv("Soins réalisés", esc(c.care)) + kv("Repos / arrêt du sport", c.rest ? "Oui" : "Non"))}
+   ${sec(6, "Évaluation initiale (APN)", "Initial assessment", kv("Niveau de gravité", sevBadge(c.severity)) + kv("Besoin d’orientation médicale", c.refer !== "—" ? "Oui" : "Non"))}
+   ${sec(7, "Orientation", "Referral", kv("Orienté vers", esc(c.refer)))}
+   ${sec(8, "Recommandations", "Recommendations", `<div style="grid-column:span 2">${esc(c.reco)}</div>`)}
+   ${sec(9, "Suivi", "Follow-up", kv("Date de suivi", fmt(c.followUp)) + kv("Retour au sport", c.rts ? fmt(c.rts) : "—"))}
+   ${sec("✍", "Signature & validation", "Signature", kv("Réalisée par", esc(by.name) + " · " + esc(by.title)) + kv("Lieu", "Académie de " + a.academy))}
+  </div><div class="mf"><button class="btn" onclick="closeM();go('athlete',{id:'${a.id}',tab:'consults'})">Voir le dossier de l’athlète</button><button class="btn pri" onclick="window.print()">Imprimer</button></div>`;
+  $("#ov").classList.add("on");
+}
+function openLiaison(athId) {
+  const a0 = athId ? ATH.find(x => x.id === athId) : null;
+  const radios = (name, arr, sel) => `<div class="seg">${arr.map(v => `<label><input type="radio" name="${name}" value="${esc(v)}" ${v === sel ? "checked" : ""}><span>${esc(v)}</span></label>`).join("")}</div>`;
+  $("#modal").innerHTML = `<div class="mh"><h3>Nouvelle fiche de liaison médicale</h3><span class="b grey" style="margin-left:10px">APN – Advanced Practice Nurse</span><button class="x" onclick="closeM()">×</button></div>
+  <form class="mb" id="lf">
+   <div class="fsec"><h4><i>1</i>Informations du sportif <em>/ Athlete information</em></h4><div class="fb"><label class="f">Athlète<select name="athlete" required>${!a0 ? '<option value="">— Choisir —</option>' : ""}${[...ATH].sort((p, q) => p.last.localeCompare(q.last)).map(a => `<option value="${a.id}" ${a0 && a0.id === a.id ? "selected" : ""}>${esc(a.last + " " + a.first)} · ${a.sport} · ${a.id}</option>`).join("")}</select></label><label class="f">Réalisée par<select name="by">${[...STAFF.filter(s => s.role === "Infirmière"), ...STAFF.filter(s => s.role === "Docteur")].map(s => `<option value="${s.id}">${esc(s.name)} · ${esc(s.title)}</option>`).join("")}</select></label></div></div>
+   <div class="fsec"><h4><i>2</i>Motif de la consultation <em>/ Reason for referral</em></h4><div class="fb one">${radios("motif", ["Blessure", "Douleur", "Malaise", "Autre"], "Blessure")}</div></div>
+   <div class="fsec"><h4><i>3</i>Description du problème <em>/ Problem description</em></h4><div class="fb"><label class="f">Date d’apparition<input type="date" name="date" value="${iso(TODAY)}"></label><label class="f">Circonstances<input name="circ" placeholder="Entraînement, combat…"></label><label class="f">Localisation de la douleur<input name="zone" required placeholder="Ex. épaule droite"></label><label class="f">Symptômes associés<input name="desc" placeholder="Ex. gonflement, limitation"></label>
+    <label class="f" style="grid-column:span 2">Échelle d’intensité de la douleur (0 = aucune, 10 = maximale)<div class="pain">${Array.from({ length: 11 }, (_, i) => `<label style="background:${painColor(i)}"><input type="radio" name="pain" value="${i}" ${i === 3 ? "checked" : ""}>${i}</label>`).join("")}</div></label></div></div>
+   <div class="fsec"><h4><i>4</i>Traitement ou prise en charge <em>/ Current management</em></h4><div class="fb"><label class="f">Médication / soins réalisés<input name="care" placeholder="Ex. glaçage, antalgique"></label><label class="f">Repos / arrêt du sport${radios("rest", ["Oui", "Non"], "Non")}</label></div></div>
+   <div class="fsec"><h4><i>5</i>Évaluation initiale (APN) <em>/ Initial assessment</em></h4><div class="fb"><label class="f">Niveau de gravité${radios("sev", ["Faible", "Modérée", "Élevée"], "Faible")}</label><label class="f">Orientation${radios("refer", ["—", "Médecin généraliste", "Médecin du sport", "Kinésithérapeute", "Urgence"], "—")}</label></div></div>
+   <div class="fsec"><h4><i>6</i>Recommandations & suivi <em>/ Recommendations & follow-up</em></h4><div class="fb"><label class="f" style="grid-column:span 2">Recommandations<textarea name="reco" placeholder="Recommandations FR / EN"></textarea></label><label class="f">Date de suivi<input type="date" name="followUp" value="${iso(addDays(TODAY, 7))}"></label><label class="f">Retour au sport prévu<input type="date" name="rts"></label></div></div>
+   <div class="note">Une gravité <b>élevée</b> ou un <b>arrêt du sport</b> rend l’athlète automatiquement <b>inapte à la compétition</b> jusqu’à la date de retour au sport.</div>
+  </form><div class="mf"><button class="btn" onclick="closeM()">Annuler</button><button class="btn pri" onclick="saveLiaison()">Enregistrer la fiche</button></div>`;
+  $("#ov").classList.add("on");
+}
+async function saveLiaison() {
+  const fd = new FormData($("#lf")); const g = (k) => (fd.get(k) || "").toString().trim();
+  if (!g("athlete")) return toast("Choisissez un athlète");
+  if (!g("zone")) return toast("Indiquez la localisation");
+  const sev = g("sev"), rest = g("rest") === "Oui" || sev === "Élevée";
+  const rts = g("rts") || (rest ? iso(addDays(g("date") || TODAY, sev === "Élevée" ? 21 : 10)) : "");
+  const c = { id: "FL-" + String(Math.max(0, ...CONSULTS.map(x => +x.id.slice(3))) + 1).padStart(4, "0"), athlete: g("athlete"), date: g("date") || iso(TODAY), by: g("by"), motif: g("motif"), pain: +g("pain"), zone: g("zone"), desc: g("desc") || "—", circ: g("circ") || "—", severity: sev, rest, refer: g("refer"), care: g("care") || "—", reco: g("reco") || "—", followUp: g("followUp"), rts: rts || null, user: true };
+  const { error } = await sb.from("consultations").insert({ id: c.id, data: c });
+  if (error) return toast("Échec de l’enregistrement : la fiche n’a pas été sauvegardée");
+  CONSULTS.push(c); closeM(); toast("Fiche " + c.id + " enregistrée"); go("athlete", { id: c.athlete, tab: "consults" });
+}
+function closeM() { $("#ov").classList.remove("on"); }
+$("#ov").addEventListener("click", e => { if (e.target.id === "ov") closeM(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeM(); });
+function toast(t) { const el = $("#toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast._t); toast._t = setTimeout(() => el.style.display = "none", 2600); }
+
+/* ================= ADMIN MATRIX ================= */
+const AF = { only: "issues", academy: "" };
+function viewAdmin() {
+  setTitle("Conformité administrative", "Documents, licences, autorisations et examens");
+  const keys = [["contract", "Contrat (pros)"], ["id", "Identité"], ["cert", "Certificat médical"], ["lic", "Licence"], ["ins", "Assurance"], ["parent", "Autor. parentale"], ["rgpd", "Consent. données"], ["emerg", "Contact urgence"], ["ecg", "ECG"], ["eye", "Ophtalmo"], ["mri", "IRM"], ["dope", "Antidopage"], ["fee", "Abonnement (clients)"]];
+  let rows = ATH.filter(a => (!AF.academy || a.academy === AF.academy) && (AF.only === "all" || adminStatus(a) !== "ok"));
+  rows.sort((p, q) => ({ bad: 0, warn: 1, ok: 2 })[adminStatus(p)] - ({ bad: 0, warn: 1, ok: 2 })[adminStatus(q)] || p.last.localeCompare(q.last));
+  const cnt = (s) => ATH.filter(a => adminStatus(a) === s).length;
+  $("#view").innerHTML = `<div class="grid g3"><div class="card kpi"><span class="l">Dossiers complets</span><span class="v" style="color:var(--ok)">${cnt("ok")}</span></div><div class="card kpi"><span class="l">Échéances sous 30 jours</span><span class="v" style="color:var(--warn)">${cnt("warn")}</span></div><div class="card kpi"><span class="l">Pièces manquantes / expirées</span><span class="v" style="color:var(--bad)">${cnt("bad")}</span></div></div>
+  <div class="card" style="margin-top:16px"><div class="toolbar"><div class="chips">${[["issues", "À traiter"], ["all", "Tous les athlètes"]].map(([k, l]) => `<span class="chip ${AF.only === k ? "on" : ""}" onclick="AF.only='${k}';viewAdmin()">${l}</span>`).join("")}</div><select onchange="AF.academy=this.value;viewAdmin()"><option value="">Toutes les académies</option>${ACADEMIES.map(a => `<option ${AF.academy === a ? "selected" : ""}>${a}</option>`).join("")}</select><span style="margin-left:auto;color:var(--muted);font-size:12.5px">${rows.length} athlète(s)</span></div>
+  <div style="overflow-x:auto"><table class="matrix"><thead><tr><th>Athlète</th>${keys.map(k => `<th>${k[1]}</th>`).join("")}</tr></thead><tbody>
+  ${rows.map(a => `<tr onclick="go('athlete',{id:'${a.id}',tab:'admin'})"><td><div class="nm">${avatar(a)}<div><b>${esc(fullName(a))}</b><small>${a.type} · ${a.academy}${a.minor ? " · mineur" : ""}</small></div></div></td>${keys.map(([k]) => { const it = a.admin.find(x => x.k === k); return `<td>${it ? `<span class="dot ${it.s}" title="${esc(it.label)} · ${stLabel[it.s]}${it.date ? " · " + fmt(it.date) : ""}"></span>` : '<span style="color:#CBD5E1">·</span>'}</td>`; }).join("")}</tr>`).join("")}
+  </tbody></table></div><div class="tfoot"><span><span class="dot ok"></span> à jour &nbsp; <span class="dot warn"></span> expire sous 30 jours &nbsp; <span class="dot bad"></span> manquant/expiré &nbsp; <span style="color:#CBD5E1">·</span> non applicable</span></div></div>`;
+}
+
+/* ================= GLOBAL SEARCH ================= */
+$("#gq").addEventListener("input", e => {
+  const q = e.target.value.trim().toLowerCase(); const box = $("#gres");
+  if (!q) { box.style.display = "none"; return; }
+  const ra = ATH.filter(a => (fullName(a) + " " + a.id).toLowerCase().includes(q)).slice(0, 6).map(a => `<div onclick="go('athlete',{id:'${a.id}'});document.getElementById('gres').style.display='none';document.getElementById('gq').value=''">${avatar(a)}<span><b style="font-weight:600">${esc(fullName(a))}</b><br><small style="color:var(--muted)">${a.type} · ${a.sport} · ${a.academy}</small></span></div>`);
+  const rs = STAFF.filter(s => s.name.toLowerCase().includes(q)).map(s => `<div onclick="go('person',{id:'${s.id}'});document.getElementById('gres').style.display='none';document.getElementById('gq').value=''">${avatar(s)}<span><b style="font-weight:600">${esc(s.name)}</b><br><small style="color:var(--muted)">${s.role} · ${esc(s.title)}</small></span></div>`);
+  box.innerHTML = [...ra, ...rs].join("") || `<div style="color:var(--muted);cursor:default">Aucun résultat</div>`; box.style.display = "block";
+});
+document.addEventListener("click", e => { if (!e.target.closest(".gsearch")) $("#gres").style.display = "none"; });
+
+/* ================= CONNEXION & DONNÉES ================= */
+const sb = supabase.createClient(window.CTDC.url, window.CTDC.key);
+let loadedFor = null, ROLE = null;
+const canEdit = () => ROLE === "editeur";
+// retire les caractères HTML de toute donnée venant de la base
+const clean = (v) => typeof v === "string" ? v.replace(/[<>"`]/g, "") : Array.isArray(v) ? v.map(clean) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, clean(x)])) : v;
+const rowsOf = (r) => r.data.map(x => ({ ...clean(x.data), id: x.id }));
+const lmsg = (t) => { $("#lmsg").textContent = t; };
+$("#loginf").addEventListener("submit", async e => {
+  e.preventDefault(); const b = $("#lbtn"); b.disabled = true; lmsg("Connexion…");
+  const { error } = await sb.auth.signInWithPassword({ email: $("#lemail").value.trim().toLowerCase(), password: $("#lpass").value });
+  b.disabled = false; $("#lpass").value = "";
+  if (error) lmsg(error.status === 429 ? "Trop d’essais. Réessayez dans quelques minutes." : error.status === 400 ? "E-mail ou mot de passe incorrect." : "Connexion impossible. Réessayez.");
+});
+async function logout() { await sb.auth.signOut(); location.replace(location.pathname); }
+async function start(session) {
+  if (!session) { document.body.classList.add("locked"); return; }
+  if (loadedFor === session.user.id) return; loadedFor = session.user.id;
+  lmsg("Chargement…");
+  const me = await sb.from("members").select("role").eq("user_id", session.user.id).maybeSingle();
+  if (me.error) { loadedFor = null; return lmsg("Impossible de charger les données. Rechargez la page."); }
+  if (!me.data) { await sb.auth.signOut(); loadedFor = null; return lmsg("Ce compte n’a pas accès au site."); }
+  ROLE = me.data.role;
+  const res = await Promise.all(["athletes", "staff", "consultations", "photos"].map(t => sb.from(t).select("id,data").order("id")));
+  if (res.some(r => r.error)) { loadedFor = null; return lmsg("Impossible de charger les données. Rechargez la page."); }
+  [ATH, STAFF, CONSULTS] = res.slice(0, 3).map(rowsOf);
+  PHOTOS = Object.fromEntries(res[3].data.map(r => [r.id, clean(r.data)]));
+  $("#uav").textContent = session.user.email[0].toUpperCase(); $("#uav").title = session.user.email;
+  lmsg(""); document.body.classList.remove("locked"); render();
+}
+/* ================= MODIFICATION ================= */
+const FIELDS = [
+  ["first", "Prénom", "text"], ["last", "Nom", "text"], ["dob", "Date de naissance", "date"],
+  ["sex", "Sexe", [["M", "Homme"], ["F", "Femme"]]], ["nat", "Nationalité", () => Object.entries(NAT).map(([k, v]) => [k, v.n])],
+  ["academy", "Académie", () => ACADEMIES.map(x => [x, x])], ["coach", "Coach", () => STAFF.filter(x => x.role === "Coach").map(x => [x.id, x.name])],
+  ["cat", "Catégorie", "text"], ["stance", "Garde / latéralité", "text"], ["height", "Taille (cm)", "number"], ["weight", "Poids (kg)", "number"], ["reach", "Allonge (cm)", "number"],
+  ["rec.w", "Victoires", "number"], ["rec.l", "Défaites", "number"], ["rec.d", "Nuls", "number"], ["rec.ko", "KO", "number"],
+  ["contact.phone", "Téléphone", "tel"], ["contact.email", "E-mail", "email"], ["sos.name", "Contact d’urgence", "text"], ["sos.phone", "Téléphone d’urgence", "tel"],
+];
+const getP = (o, k) => k.split(".").reduce((x, p) => x?.[p], o);
+const setP = (o, k, v) => { const ks = k.split("."), last = ks.pop(); let x = o; for (const p of ks) x = x[p] ??= {}; x[last] = v; };
+function openEdit(id) {
+  const a = ATH.find(x => x.id === id);
+  $("#modal").innerHTML = `<div class="mh"><h3>Modifier · ${esc(fullName(a))}</h3><button class="x" onclick="closeM()">×</button></div>
+  <form class="mb" id="ef" onsubmit="event.preventDefault();saveEdit('${a.id}')"><div class="fsec"><div class="fb">${FIELDS.map(([k, l, t]) => { const v = getP(a, k) ?? ""; const o = typeof t === "function" ? t() : Array.isArray(t) ? t : null;
+    return `<label class="f">${l}${o ? `<select name="${k}">${o.map(([x, y]) => `<option value="${esc(x)}" ${x === v ? "selected" : ""}>${esc(y)}</option>`).join("")}</select>` : `<input name="${k}" type="${t}" value="${esc(v)}" ${t === "number" ? 'min="0" step="any"' : ""} ${["first", "last", "dob", "height", "weight"].includes(k) ? "required" : ""}>`}</label>`; }).join("")}</div></div></form>
+  <div class="mf"><button class="btn" onclick="closeM()">Annuler</button><button class="btn pri" onclick="document.getElementById('ef').requestSubmit()">Enregistrer</button></div>`;
+  $("#ov").classList.add("on");
+}
+async function saveEdit(id) {
+  const i = ATH.findIndex(x => x.id === id), fd = new FormData($("#ef")), changed = [];
+  FIELDS.forEach(([k, , t]) => { const raw = (fd.get(k) || "").toString().trim(), v = t === "number" ? Number(raw || 0) : clean(raw); if (v !== (getP(ATH[i], k) ?? (t === "number" ? 0 : ""))) changed.push([k, v]); });
+  if (!changed.length) return closeM();
+  // repart de la version en base : seuls les champs modifiés ici sont écrits
+  const cur = await sb.from("athletes").select("data").eq("id", id).single();
+  if (cur.error) return toast("Échec : les modifications n’ont pas été enregistrées");
+  const a = { ...cur.data.data, id }; changed.forEach(([k, v]) => setP(a, k, v));
+  a.age = ageOf(a.dob); a.minor = a.age < 18;
+  if (a.health?.filled && a.height) a.health.bmi = Math.round(a.weight / (a.height / 100) ** 2 * 10) / 10;
+  const { data, error } = await sb.from("athletes").update({ data: a }).eq("id", id).select("id");
+  if (error || !data.length) return toast("Échec : les modifications n’ont pas été enregistrées");
+  ATH[i] = clean(a); closeM(); render(); toast("Modifications enregistrées");
+}
+function openPassword() {
+  $("#modal").innerHTML = `<div class="mh"><h3>Changer mon mot de passe</h3><button class="x" onclick="closeM()">×</button></div>
+  <form class="mb" id="pf" onsubmit="event.preventDefault();savePassword()"><label class="f">Nouveau mot de passe (12 caractères minimum)<input type="password" id="np" minlength="12" autocomplete="new-password" required></label></form>
+  <div class="mf"><button class="btn" onclick="closeM()">Annuler</button><button class="btn pri" onclick="document.getElementById('pf').requestSubmit()">Enregistrer</button></div>`;
+  $("#ov").classList.add("on");
+}
+async function savePassword() {
+  const { error } = await sb.auth.updateUser({ password: $("#np").value });
+  if (error) return toast("Échec : mot de passe non modifié. Reconnectez-vous puis réessayez.");
+  closeM(); toast("Mot de passe modifié");
+}
+sb.auth.onAuthStateChange((_e, session) => { setTimeout(() => start(session), 0); });
+</script>
+</body>
+</html>
